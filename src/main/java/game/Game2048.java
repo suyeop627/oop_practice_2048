@@ -6,6 +6,7 @@ public class Game2048 {
     private static Scanner SCANNER = new Scanner(System.in);
 
     public static void main(String[] args) {
+        int moveCount = 0;
         int[][] board = new int[4][4];
         System.out.println("############# 2048 game start #############");
         int targetNumber = -1;
@@ -41,6 +42,9 @@ public class Game2048 {
         }
 
         while (true) {
+            if(moveCount > 0){
+                System.out.println("Moves : " + moveCount);
+            }
             for (int i = 0; i < 4; i++) {
                 for (int j = 0; j < 4; j++) {
                     System.out.print(board[i][j] + " ");
@@ -189,6 +193,7 @@ public class Game2048 {
                 return;
             }
             if (isActionsAccepted) {
+                moveCount++;
                 Collections.shuffle(emptyList);
                 int[] newNumberPosition = emptyList.getFirst();
                 board[newNumberPosition[0]][newNumberPosition[1]] = 2;
