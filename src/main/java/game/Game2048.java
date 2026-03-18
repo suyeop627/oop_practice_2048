@@ -8,6 +8,7 @@ public class Game2048 {
     public static void main(String[] args) {
         int[][] board = new int[4][4];
         System.out.println("############# 2048 game start #############");
+        int targetNumber = -1;
 
         Random random = new Random();
         int row1 = random.nextInt(4);
@@ -17,6 +18,27 @@ public class Game2048 {
         int col2 = random.nextInt(4);
         board[row1][col1] = 2;
         board[row2][col2] = 2;
+
+        while (targetNumber < 0) {
+            System.out.println("Choose the number to make");
+            System.out.println("1. 128");
+            System.out.println("2. 256");
+            System.out.println("3. 512");
+            System.out.println("4. 1024");
+            System.out.println("5. 2048");
+            String level = SCANNER.nextLine();
+            switch (level) {
+                case "1" -> targetNumber = 128;
+                case "2" -> targetNumber = 256;
+                case "3" -> targetNumber = 512;
+                case "4" -> targetNumber = 1024;
+                case "5" -> targetNumber = 2048;
+                case "test" -> targetNumber = 16;
+                default -> {
+                    System.out.println("잘못입력하셨습니다. 1~4 중 선택해주세요");
+                }
+            }
+        }
 
         while (true) {
             for (int i = 0; i < 4; i++) {
@@ -141,8 +163,8 @@ public class Game2048 {
             List<int[]> emptyList = new ArrayList<>();
             for (int i = 0; i < 4; i++) {
                 for (int j = 0; j < 4; j++) {
-                    if (board[i][j] == 2048) {
-                        System.out.print("You made 2048!, Congratulations for clear this game.");
+                    if (board[i][j] == targetNumber) {
+                        System.out.printf("You made %d!, Congratulations for clear this game.", targetNumber);
                         return;
                     }
                     if (board[i][j] == 0) {
@@ -163,7 +185,7 @@ public class Game2048 {
                 }
             }
             if (!isPlayable && !isMergable) {
-                System.out.println("Failed to make 2048. game ended.");
+                System.out.printf("Failed to make %d. game ended.", targetNumber);
                 return;
             }
             if (isActionsAccepted) {
