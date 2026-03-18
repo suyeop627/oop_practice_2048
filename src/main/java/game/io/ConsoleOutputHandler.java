@@ -1,5 +1,7 @@
 package game.io;
 
+import game.GameBoard;
+
 public class ConsoleOutputHandler implements OutputHandler {
 
     @Override
@@ -23,12 +25,12 @@ public class ConsoleOutputHandler implements OutputHandler {
     }
 
     @Override
-    public void showGameStatus(int[][] board, int moveCount) {
+    public void showGameStatus(GameBoard board, int moveCount) {
         System.out.println("Moves : " + moveCount);
 
-        for (int i = 0; i < 4; i++) {
-            for (int j = 0; j < 4; j++) {
-                System.out.print(board[i][j] + " ");
+        for (int row = 0; row < 4; row++) {
+            for (int col = 0; col < 4; col++) {
+                System.out.print(board.getNumberIn(row, col) + " ");
             }
             System.out.println();
         }

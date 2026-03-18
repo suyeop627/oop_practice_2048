@@ -27,7 +27,7 @@ public class ConsoleInputHandler implements InputHandler {
     }
 
     @Override
-    public String getUserActionForMovingTiles() {
+    public String getMovingDirectionFromUser() {
 
         String command = SCANNER.nextLine();
         if(!possibleCommands.contains(command)) {
