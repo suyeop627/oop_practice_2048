@@ -8,21 +8,21 @@ import java.util.stream.IntStream;
 public class GameBoard {
     public static final Random RANDOM = new Random();
     private int[][] board;
-    private GameLevel gameLevel;
+
     private final int[][] directions = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
     private boolean movedThisTime = false;
 
+    private GameStatus gameStatus;
+
     public void initializeGame(GameLevel gameLevel) {
+        gameStatus = GameStatus.IN_PROGRESS;
         int size = gameLevel.getLengthOfSide();
         board = new int[size][size];
 
-        this.gameLevel = gameLevel;
-
-        assignInitialTile();
-
+        assignInitialTile(gameLevel);
     }
 
-    public void assignInitialTile() {
+    private void assignInitialTile(GameLevel gameLevel) {
         int assignedTimeCount = 0;
         do {
             int row = RANDOM.nextInt(gameLevel.getLengthOfSide());
@@ -34,114 +34,49 @@ public class GameBoard {
         } while (assignedTimeCount < 2);
     }
 
-
-    public void moveAndMergeTiles(String direction) {
+    public void moveAndMergeTiles(String direction, GameLevel gameLevel) {
         movedThisTime = false;
-        int boardSize = board.length;
-        switch (direction) {
-            case "w":
-                for (int col = 0; col < boardSize; col++) {
-                    int targetEmptyRowIndex = 0;
-                    int lastMergedRowIndex = -1;
+        int size = board.length;
 
-                    for (int row = 0; row < boardSize; row++) {
-                        if (board[row][col] != 0) {
-                            int curNumber = board[row][col];
-                            if (targetEmptyRowIndex > 0 && board[targetEmptyRowIndex - 1][col] == curNumber && lastMergedRowIndex != targetEmptyRowIndex - 1) {
-                                board[targetEmptyRowIndex - 1][col] *= 2;
-                                board[row][col] = 0;
-                                lastMergedRowIndex = targetEmptyRowIndex - 1;
-                                movedThisTime = true;
-                            } else {
-                                if (targetEmptyRowIndex != row) {
-                                    board[targetEmptyRowIndex][col] = curNumber;
-                                    board[row][col] = 0;
-                                    movedThisTime = true;
-                                }
-                                targetEmptyRowIndex++;
-                            }
-                        }
-                    }
-                }
-                break;
+        for (int index = 0; index < size; index++) {
+            int[] originalLine = extractLine(index, direction, size);
+            int[] mergedLine = LineMerger.merge(originalLine);
 
-            case "s":
-                for (int col = 0; col < boardSize; col++) {
-                    int targetEmptyRowIndex = boardSize - 1;
-                    int lastMergedRowIndex = -1;
+            if (!Arrays.equals(originalLine, mergedLine)) {
+                movedThisTime = true;
+            }
 
-                    for (int row = boardSize - 1; row >= 0; row--) {
-                        if (board[row][col] != 0) {
-                            int curNumber = board[row][col];
-                            if (targetEmptyRowIndex < boardSize - 1 && board[targetEmptyRowIndex + 1][col] == curNumber && lastMergedRowIndex != targetEmptyRowIndex + 1) {
-                                board[targetEmptyRowIndex + 1][col] *= 2;
-                                board[row][col] = 0;
-                                lastMergedRowIndex = targetEmptyRowIndex + 1;
-                                movedThisTime = true;
-                            } else {
-                                if (targetEmptyRowIndex != row) {
-                                    board[targetEmptyRowIndex][col] = curNumber;
-                                    board[row][col] = 0;
-                                    movedThisTime = true;
-                                }
-                                targetEmptyRowIndex--;
-                            }
-                        }
-                    }
-                }
-                break;
+            insertLine(index, direction, mergedLine, size);
+        }
+        List<int[]> emptyTilePoints = extractEmptyTilePoints();
+        updateGameStatus(emptyTilePoints, gameLevel);
 
-            case "a":
-                for (int row = 0; row < boardSize; row++) {
-                    int targetEmptyColIndex = 0;
-                    int lastMergedColIndex = -1;
+        if (movedThisTime) {
+            assignNewNumberTile(emptyTilePoints);
+        }
+    }
 
-                    for (int col = 0; col < boardSize; col++) {
-                        if (board[row][col] != 0) {
-                            int curNumber = board[row][col];
-                            if (targetEmptyColIndex > 0 && board[row][targetEmptyColIndex - 1] == curNumber && lastMergedColIndex != targetEmptyColIndex - 1) {
-                                board[row][targetEmptyColIndex - 1] *= 2;
-                                board[row][col] = 0;
-                                lastMergedColIndex = targetEmptyColIndex - 1;
-                                movedThisTime = true;
-                            } else {
-                                if (targetEmptyColIndex != col) {
-                                    board[row][targetEmptyColIndex] = curNumber;
-                                    board[row][col] = 0;
-                                    movedThisTime = true;
-                                }
-                                targetEmptyColIndex++;
-                            }
-                        }
-                    }
-                }
-                break;
+    private int[] extractLine(int index, String direction, int size) {
+        int[] line = new int[size];
+        for (int j = 0; j < size; j++) {
+            switch (direction) {
+                case "w" -> line[j] = board[j][index];
+                case "s" -> line[j] = board[size - 1 - j][index];
+                case "a" -> line[j] = board[index][j];
+                case "d" -> line[j] = board[index][size - 1 - j];
+            }
+        }
+        return line;
+    }
 
-            case "d":
-                for (int row = 0; row < boardSize; row++) {
-                    int targetEmptyColIndex = boardSize - 1;
-                    int lastMergedColIndex = -1;
-
-                    for (int col = boardSize - 1; col >= 0; col--) {
-                        if (board[row][col] != 0) {
-                            int curNumber = board[row][col];
-                            if (targetEmptyColIndex < boardSize - 1 && board[row][targetEmptyColIndex + 1] == curNumber && lastMergedColIndex != targetEmptyColIndex + 1) {
-                                board[row][targetEmptyColIndex + 1] *= 2;
-                                board[row][col] = 0;
-                                lastMergedColIndex = targetEmptyColIndex + 1;
-                                movedThisTime = true;
-                            } else {
-                                if (targetEmptyColIndex != col) {
-                                    board[row][targetEmptyColIndex] = curNumber;
-                                    board[row][col] = 0;
-                                    movedThisTime = true;
-                                }
-                                targetEmptyColIndex--;
-                            }
-                        }
-                    }
-                }
-                break;
+    private void insertLine(int index, String direction, int[] line, int size) {
+        for (int j = 0; j < size; j++) {
+            switch (direction) {
+                case "w" -> board[j][index] = line[j];
+                case "s" -> board[size - 1 - j][index] = line[j];
+                case "a" -> board[index][j] = line[j];
+                case "d" -> board[index][size - 1 - j] = line[j];
+            }
         }
     }
 
@@ -171,8 +106,8 @@ public class GameBoard {
 
 
     public boolean isMergeableTilesNotExist() {
-        for (int row = 0; row < 4; row++) {
-            for (int col = 0; col < 4; col++) {
+        for (int row = 0; row < board.length; row++) {
+            for (int col = 0; col < board.length; col++) {
                 if (canMergeWithAdjacent(row, col, board)) {
                     return false;
                 }
@@ -184,20 +119,19 @@ public class GameBoard {
 
     private boolean canMergeWithAdjacent(int i, int j, int[][] board) {
         boolean isMergeable = false;
-        for (int k = 0; k < directions.length; k++) {
-            int nx = i + directions[k][0];
-            int ny = j + directions[k][1];
-            if (nx >= 0 && nx < 4 && ny >= 0 && ny < 4) {
-                if (board[nx][ny] == board[i][j]) {
+        for (int[] direction : directions) {
+            int nx = i + direction[0];
+            int ny = j + direction[1];
+            if (nx >= 0 && nx < board.length && ny >= 0 && ny < board.length && board[nx][ny] == board[i][j]) {
                     isMergeable = true;
                     break;
                 }
-            }
+
         }
         return isMergeable;
     }
 
-    public boolean isTargetNumberMade() {
+    public boolean isTargetNumberMade(GameLevel gameLevel) {
         return Arrays.stream(board)
                 .flatMapToInt(IntStream::of)
                 .anyMatch(number -> number == gameLevel.getTargetNumber());
@@ -206,7 +140,31 @@ public class GameBoard {
     public int getNumberIn(int i, int j) {
         return board[i][j];
     }
-    public int getSize(){
+
+    public int getSize() {
         return board.length;
+    }
+
+    public boolean isInProgress() {
+        return gameStatus == GameStatus.IN_PROGRESS;
+    }
+
+    public boolean isCompleted() {
+        return gameStatus == GameStatus.COMPLETED;
+    }
+
+    public boolean isFailed() {
+        return gameStatus == GameStatus.FAILED;
+    }
+
+
+    private void updateGameStatus(List<int[]> emptyTilePoints, GameLevel gameLevel) {
+        if (isTargetNumberMade(gameLevel)) {
+            gameStatus = GameStatus.COMPLETED;
+        }
+
+        if (emptyTilePoints.isEmpty() && isMergeableTilesNotExist()) {
+            gameStatus = GameStatus.FAILED;
+        }
     }
 }

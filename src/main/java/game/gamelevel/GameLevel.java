@@ -3,7 +3,7 @@ package game.gamelevel;
 import game.exception.GameException;
 
 public enum GameLevel {
-    VERY_EASY(5, 256),
+    VERY_EASY(5, 16),
     EASY(4, 512),
     MIDDLE(4, 1028),
     HARD(4, 2048),
@@ -33,7 +33,7 @@ public enum GameLevel {
         return targetNumber;
     }
 
-    public String getDiscription() {
+    public String getDescription() {
         return String.format(
                 "%s (board size: %d * %d, target number: %d)%n",
                 name(),

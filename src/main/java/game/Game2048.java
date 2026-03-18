@@ -5,11 +5,8 @@ import game.gamelevel.GameLevel;
 import game.io.InputHandler;
 import game.io.OutputHandler;
 
-import java.util.List;
-
 public class Game2048 {
 
-    private int gameStatus = 0; //0진행중, 1 성공, -1 실패
     private int moveCount = 0;
 
     private final OutputHandler outputHandler;
@@ -28,34 +25,33 @@ public class Game2048 {
 
         outputHandler.showGameStartMessage();
 
-        while (true) {
+        while (gameBoard.isInProgress()) {
             try {
                 outputHandler.showGameStatus(gameBoard, moveCount);
 
                 String directionToMoveTile = inputHandler.getMovingDirectionFromUser();
-                gameBoard.moveAndMergeTiles(directionToMoveTile);
 
-                List<int[]> emptyTilePoints = gameBoard.extractEmptyTilePoints();
-
-                updateGameStatus(emptyTilePoints);
-
-                if (gameStatus == 1) {
-                    outputHandler.showGameCompletedMessage(gameLevel.getTargetNumber());
-                    return;
-                }
-                if (gameStatus == -1) {
-                    outputHandler.showGameFailedMessage(gameLevel.getTargetNumber());
-                    return;
-                }
-                if (gameBoard.isMovedThisTime()) {
-                    moveCount++;
-                    gameBoard.assignNewNumberTile(emptyTilePoints);
-                }
+                actOnGameBoard(directionToMoveTile, gameLevel);
             } catch (GameException e) {
                 outputHandler.showSimpleMessage(e.getMessage());
             } catch (Exception e) {
                 e.printStackTrace();
             }
+        }
+        outputHandler.showGameStatus(gameBoard, moveCount);
+        if (gameBoard.isCompleted()) {
+            outputHandler.showGameCompletedMessage(gameLevel.getTargetNumber(), moveCount);
+        }
+        if (gameBoard.isFailed()) {
+            outputHandler.showGameFailedMessage(gameLevel.getTargetNumber());
+        }
+    }
+
+    private void actOnGameBoard(String directionToMoveTile, GameLevel gameLevel) {
+        gameBoard.moveAndMergeTiles(directionToMoveTile, gameLevel);
+
+        if (gameBoard.isMovedThisTime()) {
+            moveCount++;
         }
     }
 
@@ -69,16 +65,6 @@ public class Game2048 {
             } catch (Exception e) {
                 e.printStackTrace();
             }
-        }
-    }
-
-    private void updateGameStatus(List<int[]> emptyTilePoints) {
-        if (gameBoard.isTargetNumberMade()) {
-            gameStatus = 1;
-        }
-
-        if (emptyTilePoints.isEmpty() && gameBoard.isMergeableTilesNotExist()) {
-            gameStatus = -1;
         }
     }
 }

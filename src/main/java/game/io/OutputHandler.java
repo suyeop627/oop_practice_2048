@@ -12,7 +12,7 @@ public interface OutputHandler {
 
     void showGameStatus(GameBoard board, int moveCount);
 
-    void showGameCompletedMessage(int targetNumber);
+    void showGameCompletedMessage(int targetNumber, int moveCount);
 
     void showGameFailedMessage(int targetNumber);
 }
