@@ -1,0 +1,177 @@
+package game;
+
+import java.util.*;
+
+public class Game2048 {
+    private static Scanner SCANNER = new Scanner(System.in);
+
+    public static void main(String[] args) {
+        int[][] board = new int[4][4];
+        System.out.println("############# 2048 game start #############");
+
+        Random random = new Random();
+        int row1 = random.nextInt(4);
+        int col1 = random.nextInt(4);
+
+        int row2 = random.nextInt(4);
+        int col2 = random.nextInt(4);
+        board[row1][col1] = 2;
+        board[row2][col2] = 2;
+
+        while (true) {
+            for (int i = 0; i < 4; i++) {
+                for (int j = 0; j < 4; j++) {
+                    System.out.print(board[i][j] + " ");
+                }
+                System.out.println();
+            }
+
+            String userInput = SCANNER.nextLine();
+            boolean isActionsAccepted = false;
+            switch (userInput) {
+                case "w":
+                    for (int j = 0; j < 4; j++) {
+                        int targetEmptyRowIndex = 0;
+                        int lastMergedRowIndex = -1;
+
+                        for (int i = 0; i < 4; i++) {
+                            if (board[i][j] != 0) {
+                                int curNumber = board[i][j];
+                                if (targetEmptyRowIndex > 0 && board[targetEmptyRowIndex - 1][j] == curNumber && lastMergedRowIndex != targetEmptyRowIndex - 1) {
+                                    board[targetEmptyRowIndex - 1][j] *= 2;
+                                    board[i][j] = 0;
+                                    lastMergedRowIndex = targetEmptyRowIndex - 1;
+                                    isActionsAccepted = true;
+                                } else {
+                                    if (targetEmptyRowIndex != i) {
+                                        board[targetEmptyRowIndex][j] = curNumber;
+                                        board[i][j] = 0;
+                                        isActionsAccepted = true;
+                                    }
+                                    targetEmptyRowIndex++;
+                                }
+                            }
+                        }
+                    }
+                    break;
+
+                case "s":
+                    for (int j = 0; j < 4; j++) {
+                        int targetEmptyRowIndex = 3;
+                        int lastMergedRowIndex = -1;
+
+                        for (int i = 3; i >= 0; i--) {
+                            if (board[i][j] != 0) {
+                                int curNumber = board[i][j];
+                                if (targetEmptyRowIndex < 3 && board[targetEmptyRowIndex + 1][j] == curNumber && lastMergedRowIndex != targetEmptyRowIndex + 1) {
+                                    board[targetEmptyRowIndex + 1][j] *= 2;
+                                    board[i][j] = 0;
+                                    lastMergedRowIndex = targetEmptyRowIndex + 1;
+                                    isActionsAccepted = true;
+                                } else {
+                                    if (targetEmptyRowIndex != i) {
+                                        board[targetEmptyRowIndex][j] = curNumber;
+                                        board[i][j] = 0;
+                                        isActionsAccepted = true;
+                                    }
+                                    targetEmptyRowIndex--;
+                                }
+                            }
+                        }
+                    }
+                    break;
+
+                case "a":
+                    for (int i = 0; i < 4; i++) {
+                        int targetEmptyColIndex = 0;
+                        int lastMergedColIndex = -1;
+
+                        for (int j = 0; j < 4; j++) {
+                            if (board[i][j] != 0) {
+                                int curNumber = board[i][j];
+                                if (targetEmptyColIndex > 0 && board[i][targetEmptyColIndex - 1] == curNumber && lastMergedColIndex != targetEmptyColIndex - 1) {
+                                    board[i][targetEmptyColIndex - 1] *= 2;
+                                    board[i][j] = 0;
+                                    lastMergedColIndex = targetEmptyColIndex - 1;
+                                    isActionsAccepted = true;
+                                } else {
+                                    if (targetEmptyColIndex != j) {
+                                        board[i][targetEmptyColIndex] = curNumber;
+                                        board[i][j] = 0;
+                                        isActionsAccepted = true;
+                                    }
+                                    targetEmptyColIndex++;
+                                }
+                            }
+                        }
+                    }
+                    break;
+
+                case "d":
+                    for (int i = 0; i < 4; i++) {
+                        int targetEmptyColIndex = 3;
+                        int lastMergedColIndex = -1;
+
+                        for (int j = 3; j >= 0; j--) {
+                            if (board[i][j] != 0) {
+                                int curNumber = board[i][j];
+                                if (targetEmptyColIndex < 3 && board[i][targetEmptyColIndex + 1] == curNumber && lastMergedColIndex != targetEmptyColIndex + 1) {
+                                    board[i][targetEmptyColIndex + 1] *= 2;
+                                    board[i][j] = 0;
+                                    lastMergedColIndex = targetEmptyColIndex + 1;
+                                    isActionsAccepted = true;
+                                } else {
+                                    if (targetEmptyColIndex != j) {
+                                        board[i][targetEmptyColIndex] = curNumber;
+                                        board[i][j] = 0;
+                                        isActionsAccepted = true;
+                                    }
+                                    targetEmptyColIndex--;
+                                }
+                            }
+                        }
+                    }
+                    break;
+            }
+
+            boolean isPlayable = false;
+            boolean isMergable = false;
+            int[] dx = {1, 0, -1, 0};
+            int[] dy = {0, 1, 0, -1};
+            List<int[]> emptyList = new ArrayList<>();
+            for (int i = 0; i < 4; i++) {
+                for (int j = 0; j < 4; j++) {
+                    if (board[i][j] == 2048) {
+                        System.out.print("You made 2048!, Congratulations for clear this game.");
+                        return;
+                    }
+                    if (board[i][j] == 0) {
+                        isPlayable = true;
+                        emptyList.add(new int[]{i, j});
+                    }
+                    if (!isMergable) {
+                        for (int k = 0; k < dx.length; k++) {
+                            int nx = i + dx[k];
+                            int ny = j + dy[k];
+                            if (nx >= 0 && nx < 4 && ny >= 0 && ny < 4) {
+                                if (board[nx][ny] == board[i][j]) {
+                                    isMergable = true;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (!isPlayable && !isMergable) {
+                System.out.println("Failed to make 2048. game ended.");
+                return;
+            }
+            if (isActionsAccepted) {
+                Collections.shuffle(emptyList);
+                int[] newNumberPosition = emptyList.getFirst();
+                board[newNumberPosition[0]][newNumberPosition[1]] = 2;
+            }
+
+        }
+    }
+}
