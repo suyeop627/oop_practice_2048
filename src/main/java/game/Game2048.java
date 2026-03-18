@@ -29,7 +29,7 @@ public class Game2048 {
             try {
                 outputHandler.showGameStatus(gameBoard, moveCount);
 
-                String directionToMoveTile = inputHandler.getMovingDirectionFromUser();
+                Direction directionToMoveTile = inputHandler.getMovingDirectionFromUser();
 
                 actOnGameBoard(directionToMoveTile, gameLevel);
             } catch (GameException e) {
@@ -47,7 +47,7 @@ public class Game2048 {
         }
     }
 
-    private void actOnGameBoard(String directionToMoveTile, GameLevel gameLevel) {
+    private void actOnGameBoard(Direction directionToMoveTile, GameLevel gameLevel) {
         gameBoard.moveAndMergeTiles(directionToMoveTile, gameLevel);
 
         if (gameBoard.isMovedThisTime()) {

@@ -4,19 +4,27 @@ public class LineMerger {
     private LineMerger() {
     }
 
-    public static int[] merge(int[] line) {
+    public static Tile[] merge(Tile[] line) {
         int size = line.length;
-        int[] result = new int[size];
+        Tile[] result = new Tile[size];
+
+        for (int i = 0; i < size; i++) {
+            result[i] = Tile.empty();
+        }
+
         int targetEmptyIndex = 0;
         int lastMergedIndex = -1;
 
-        for (int i = 0; i < size; i++) {
-            if (line[i] != 0) {
-                if (targetEmptyIndex > 0 && result[targetEmptyIndex - 1] == line[i] && lastMergedIndex != targetEmptyIndex - 1) {
-                    result[targetEmptyIndex - 1] *= 2;
+        for (Tile current : line) {
+            if (!current.isEmpty()) {
+                if (targetEmptyIndex > 0
+                        && result[targetEmptyIndex - 1].hasSameValueWith(current)
+                        && lastMergedIndex != targetEmptyIndex - 1) {
+
+                    result[targetEmptyIndex - 1] = result[targetEmptyIndex - 1].merge(current);
                     lastMergedIndex = targetEmptyIndex - 1;
                 } else {
-                    result[targetEmptyIndex] = line[i];
+                    result[targetEmptyIndex] = current;
                     targetEmptyIndex++;
                 }
             }

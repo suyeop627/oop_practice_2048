@@ -1,5 +1,6 @@
 package game.io;
 
+import game.Direction;
 import game.exception.GameException;
 import game.gamelevel.GameLevel;
 
@@ -9,7 +10,6 @@ import java.util.Set;
 public class ConsoleInputHandler implements InputHandler {
 
     private static final Scanner SCANNER = new Scanner(System.in);
-    private final Set<String> possibleCommands = Set.of("w", "a", "s", "d");
 
     @Override
     public GameLevel getGameLevelFromUser() {
@@ -20,13 +20,11 @@ public class ConsoleInputHandler implements InputHandler {
     }
 
     @Override
-    public String getMovingDirectionFromUser() {
+    public Direction getMovingDirectionFromUser() {
 
         String command = getStringFromUser();
-        if (!possibleCommands.contains(command)) {
-            throw new GameException("잘못된 입력입니다. w,a,s,d 로 방향을 입력해주세요");
-        }
-        return command;
+
+        return Direction.from(command);
     }
 
     private String getStringFromUser() {

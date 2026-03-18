@@ -33,7 +33,7 @@ public class ConsoleOutputHandler implements OutputHandler {
 
         for (int row = 0; row < gameBoard.getSize(); row++) {
             for (int col = 0; col < gameBoard.getSize(); col++) {
-                System.out.print(gameBoard.getNumberIn(row, col) + " ");
+                System.out.print(gameBoard.getValueAt(row, col) + " ");
             }
             System.out.println();
         }
