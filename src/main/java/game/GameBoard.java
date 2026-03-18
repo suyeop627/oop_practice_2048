@@ -1,26 +1,32 @@
 package game;
 
+import game.gamelevel.GameLevel;
+
 import java.util.*;
 import java.util.stream.IntStream;
 
 public class GameBoard {
     public static final Random RANDOM = new Random();
-    private final int[][] board = new int[4][4];
-    private int targetNumber = -1;
+    private int[][] board;
+    private GameLevel gameLevel;
     private final int[][] directions = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-
     private boolean movedThisTime = false;
 
-    public void initializeGame(int targetNumber) {
+    public void initializeGame(GameLevel gameLevel) {
+        int size = gameLevel.getLengthOfSide();
+        board = new int[size][size];
+
+        this.gameLevel = gameLevel;
+
         assignInitialTile();
-        this.targetNumber = targetNumber;
+
     }
 
     public void assignInitialTile() {
         int assignedTimeCount = 0;
         do {
-            int row = RANDOM.nextInt(4);
-            int col = RANDOM.nextInt(4);
+            int row = RANDOM.nextInt(gameLevel.getLengthOfSide());
+            int col = RANDOM.nextInt(gameLevel.getLengthOfSide());
             if (board[row][col] == 0) {
                 board[row][col] = 2;
                 assignedTimeCount++;
@@ -31,24 +37,25 @@ public class GameBoard {
 
     public void moveAndMergeTiles(String direction) {
         movedThisTime = false;
+        int boardSize = board.length;
         switch (direction) {
             case "w":
-                for (int j = 0; j < 4; j++) {
+                for (int col = 0; col < boardSize; col++) {
                     int targetEmptyRowIndex = 0;
                     int lastMergedRowIndex = -1;
 
-                    for (int i = 0; i < 4; i++) {
-                        if (board[i][j] != 0) {
-                            int curNumber = board[i][j];
-                            if (targetEmptyRowIndex > 0 && board[targetEmptyRowIndex - 1][j] == curNumber && lastMergedRowIndex != targetEmptyRowIndex - 1) {
-                                board[targetEmptyRowIndex - 1][j] *= 2;
-                                board[i][j] = 0;
+                    for (int row = 0; row < boardSize; row++) {
+                        if (board[row][col] != 0) {
+                            int curNumber = board[row][col];
+                            if (targetEmptyRowIndex > 0 && board[targetEmptyRowIndex - 1][col] == curNumber && lastMergedRowIndex != targetEmptyRowIndex - 1) {
+                                board[targetEmptyRowIndex - 1][col] *= 2;
+                                board[row][col] = 0;
                                 lastMergedRowIndex = targetEmptyRowIndex - 1;
                                 movedThisTime = true;
                             } else {
-                                if (targetEmptyRowIndex != i) {
-                                    board[targetEmptyRowIndex][j] = curNumber;
-                                    board[i][j] = 0;
+                                if (targetEmptyRowIndex != row) {
+                                    board[targetEmptyRowIndex][col] = curNumber;
+                                    board[row][col] = 0;
                                     movedThisTime = true;
                                 }
                                 targetEmptyRowIndex++;
@@ -59,22 +66,22 @@ public class GameBoard {
                 break;
 
             case "s":
-                for (int j = 0; j < 4; j++) {
-                    int targetEmptyRowIndex = 3;
+                for (int col = 0; col < boardSize; col++) {
+                    int targetEmptyRowIndex = boardSize - 1;
                     int lastMergedRowIndex = -1;
 
-                    for (int i = 3; i >= 0; i--) {
-                        if (board[i][j] != 0) {
-                            int curNumber = board[i][j];
-                            if (targetEmptyRowIndex < 3 && board[targetEmptyRowIndex + 1][j] == curNumber && lastMergedRowIndex != targetEmptyRowIndex + 1) {
-                                board[targetEmptyRowIndex + 1][j] *= 2;
-                                board[i][j] = 0;
+                    for (int row = boardSize - 1; row >= 0; row--) {
+                        if (board[row][col] != 0) {
+                            int curNumber = board[row][col];
+                            if (targetEmptyRowIndex < boardSize - 1 && board[targetEmptyRowIndex + 1][col] == curNumber && lastMergedRowIndex != targetEmptyRowIndex + 1) {
+                                board[targetEmptyRowIndex + 1][col] *= 2;
+                                board[row][col] = 0;
                                 lastMergedRowIndex = targetEmptyRowIndex + 1;
                                 movedThisTime = true;
                             } else {
-                                if (targetEmptyRowIndex != i) {
-                                    board[targetEmptyRowIndex][j] = curNumber;
-                                    board[i][j] = 0;
+                                if (targetEmptyRowIndex != row) {
+                                    board[targetEmptyRowIndex][col] = curNumber;
+                                    board[row][col] = 0;
                                     movedThisTime = true;
                                 }
                                 targetEmptyRowIndex--;
@@ -85,22 +92,22 @@ public class GameBoard {
                 break;
 
             case "a":
-                for (int i = 0; i < 4; i++) {
+                for (int row = 0; row < boardSize; row++) {
                     int targetEmptyColIndex = 0;
                     int lastMergedColIndex = -1;
 
-                    for (int j = 0; j < 4; j++) {
-                        if (board[i][j] != 0) {
-                            int curNumber = board[i][j];
-                            if (targetEmptyColIndex > 0 && board[i][targetEmptyColIndex - 1] == curNumber && lastMergedColIndex != targetEmptyColIndex - 1) {
-                                board[i][targetEmptyColIndex - 1] *= 2;
-                                board[i][j] = 0;
+                    for (int col = 0; col < boardSize; col++) {
+                        if (board[row][col] != 0) {
+                            int curNumber = board[row][col];
+                            if (targetEmptyColIndex > 0 && board[row][targetEmptyColIndex - 1] == curNumber && lastMergedColIndex != targetEmptyColIndex - 1) {
+                                board[row][targetEmptyColIndex - 1] *= 2;
+                                board[row][col] = 0;
                                 lastMergedColIndex = targetEmptyColIndex - 1;
                                 movedThisTime = true;
                             } else {
-                                if (targetEmptyColIndex != j) {
-                                    board[i][targetEmptyColIndex] = curNumber;
-                                    board[i][j] = 0;
+                                if (targetEmptyColIndex != col) {
+                                    board[row][targetEmptyColIndex] = curNumber;
+                                    board[row][col] = 0;
                                     movedThisTime = true;
                                 }
                                 targetEmptyColIndex++;
@@ -111,22 +118,22 @@ public class GameBoard {
                 break;
 
             case "d":
-                for (int i = 0; i < 4; i++) {
-                    int targetEmptyColIndex = 3;
+                for (int row = 0; row < boardSize; row++) {
+                    int targetEmptyColIndex = boardSize - 1;
                     int lastMergedColIndex = -1;
 
-                    for (int j = 3; j >= 0; j--) {
-                        if (board[i][j] != 0) {
-                            int curNumber = board[i][j];
-                            if (targetEmptyColIndex < 3 && board[i][targetEmptyColIndex + 1] == curNumber && lastMergedColIndex != targetEmptyColIndex + 1) {
-                                board[i][targetEmptyColIndex + 1] *= 2;
-                                board[i][j] = 0;
+                    for (int col = boardSize - 1; col >= 0; col--) {
+                        if (board[row][col] != 0) {
+                            int curNumber = board[row][col];
+                            if (targetEmptyColIndex < boardSize - 1 && board[row][targetEmptyColIndex + 1] == curNumber && lastMergedColIndex != targetEmptyColIndex + 1) {
+                                board[row][targetEmptyColIndex + 1] *= 2;
+                                board[row][col] = 0;
                                 lastMergedColIndex = targetEmptyColIndex + 1;
                                 movedThisTime = true;
                             } else {
-                                if (targetEmptyColIndex != j) {
-                                    board[i][targetEmptyColIndex] = curNumber;
-                                    board[i][j] = 0;
+                                if (targetEmptyColIndex != col) {
+                                    board[row][targetEmptyColIndex] = curNumber;
+                                    board[row][col] = 0;
                                     movedThisTime = true;
                                 }
                                 targetEmptyColIndex--;
@@ -141,8 +148,8 @@ public class GameBoard {
 
     public List<int[]> extractEmptyTilePoints() {
         List<int[]> emptyTilePoints = new ArrayList<>();
-        for (int row = 0; row < 4; row++) {
-            for (int col = 0; col < 4; col++) {
+        for (int row = 0; row < board.length; row++) {
+            for (int col = 0; col < board.length; col++) {
                 if (board[row][col] == 0) {
                     emptyTilePoints.add(new int[]{row, col});
                 }
@@ -193,10 +200,13 @@ public class GameBoard {
     public boolean isTargetNumberMade() {
         return Arrays.stream(board)
                 .flatMapToInt(IntStream::of)
-                .anyMatch(number -> number == targetNumber);
+                .anyMatch(number -> number == gameLevel.getTargetNumber());
     }
 
     public int getNumberIn(int i, int j) {
         return board[i][j];
+    }
+    public int getSize(){
+        return board.length;
     }
 }

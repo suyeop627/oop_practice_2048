@@ -1,15 +1,15 @@
 package game;
 
 import game.exception.GameException;
+import game.gamelevel.GameLevel;
 import game.io.InputHandler;
 import game.io.OutputHandler;
 
-import java.util.*;
+import java.util.List;
 
 public class Game2048 {
 
     private int gameStatus = 0; //0진행중, 1 성공, -1 실패
-    private int targetNumber = -1;
     private int moveCount = 0;
 
     private final OutputHandler outputHandler;
@@ -23,8 +23,8 @@ public class Game2048 {
     }
 
     public void run() {
-        targetNumber = getTargetNumber();
-        gameBoard.initializeGame(targetNumber);
+        GameLevel gameLevel = getGameLevel();
+        gameBoard.initializeGame(gameLevel);
 
         outputHandler.showGameStartMessage();
 
@@ -40,11 +40,11 @@ public class Game2048 {
                 updateGameStatus(emptyTilePoints);
 
                 if (gameStatus == 1) {
-                    outputHandler.showGameCompletedMessage(targetNumber);
+                    outputHandler.showGameCompletedMessage(gameLevel.getTargetNumber());
                     return;
                 }
                 if (gameStatus == -1) {
-                    outputHandler.showGameFailedMessage(targetNumber);
+                    outputHandler.showGameFailedMessage(gameLevel.getTargetNumber());
                     return;
                 }
                 if (gameBoard.isMovedThisTime()) {
@@ -59,18 +59,17 @@ public class Game2048 {
         }
     }
 
-    private int getTargetNumber() {
-        while (targetNumber < 0) {
+    private GameLevel getGameLevel() {
+        while (true) {
             try {
                 outputHandler.showGameLevel();
-                targetNumber = inputHandler.getTargetNumberFromUser();
+                return inputHandler.getGameLevelFromUser();
             } catch (GameException e) {
                 outputHandler.showSimpleMessage(e.getMessage());
             } catch (Exception e) {
                 e.printStackTrace();
             }
         }
-        return targetNumber;
     }
 
     private void updateGameStatus(List<int[]> emptyTilePoints) {

@@ -1,6 +1,7 @@
 package game.io;
 
 import game.GameBoard;
+import game.gamelevel.GameLevel;
 
 public class ConsoleOutputHandler implements OutputHandler {
 
@@ -11,12 +12,14 @@ public class ConsoleOutputHandler implements OutputHandler {
 
     @Override
     public void showGameLevel() {
-        System.out.println("Choose the number to make");
-        System.out.println("1. 128");
-        System.out.println("2. 256");
-        System.out.println("3. 512");
-        System.out.println("4. 1024");
-        System.out.println("5. 2048");
+        System.out.println("Select game level to play.");
+        for (GameLevel gameLevel : GameLevel.values()) {
+            System.out.printf(
+                    "> %d. %s",
+                    gameLevel.ordinal()+1,
+                    gameLevel.getDiscription()
+            );
+        }
     }
 
     @Override
@@ -25,12 +28,12 @@ public class ConsoleOutputHandler implements OutputHandler {
     }
 
     @Override
-    public void showGameStatus(GameBoard board, int moveCount) {
+    public void showGameStatus(GameBoard gameBoard, int moveCount) {
         System.out.println("Moves : " + moveCount);
 
-        for (int row = 0; row < 4; row++) {
-            for (int col = 0; col < 4; col++) {
-                System.out.print(board.getNumberIn(row, col) + " ");
+        for (int row = 0; row < gameBoard.getSize(); row++) {
+            for (int col = 0; col < gameBoard.getSize(); col++) {
+                System.out.print(gameBoard.getNumberIn(row, col) + " ");
             }
             System.out.println();
         }

@@ -1,7 +1,9 @@
 package game.io;
 
+import game.gamelevel.GameLevel;
+
 public interface InputHandler {
-    int getTargetNumberFromUser();
+    GameLevel getGameLevelFromUser();
 
     String getMovingDirectionFromUser();
 }
