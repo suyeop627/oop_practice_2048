@@ -11,13 +11,13 @@ public class Game2048 {
         int targetNumber = -1;
 
         Random random = new Random();
-        int row1 = random.nextInt(4);
-        int col1 = random.nextInt(4);
-
-        int row2 = random.nextInt(4);
-        int col2 = random.nextInt(4);
-        board[row1][col1] = 2;
-        board[row2][col2] = 2;
+        int initialTileCount = 0;
+        do {
+            int row1 = random.nextInt(4);
+            int col1 = random.nextInt(4);
+            board[row1][col1] = 2;
+            initialTileCount++;
+        } while (initialTileCount < 2);
 
         while (targetNumber < 0) {
             System.out.println("Choose the number to make");
