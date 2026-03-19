@@ -4,6 +4,8 @@ import game.exception.GameException;
 import game.gamelevel.GameLevel;
 import game.io.InputHandler;
 import game.io.OutputHandler;
+import game.random.TileNumberStrategy;
+import game.random.TilePositionStrategy;
 
 public class Game2048 {
 
@@ -13,8 +15,10 @@ public class Game2048 {
     private final InputHandler inputHandler;
     private final GameBoard gameBoard;
 
-    public Game2048(InputHandler inputHandler, OutputHandler outputHandler) {
-        this.gameBoard = new GameBoard();
+    public Game2048(InputHandler inputHandler, OutputHandler outputHandler,
+                    TilePositionStrategy tilePositionStrategy,
+                    TileNumberStrategy tileNumberStrategy) {
+        this.gameBoard = new GameBoard(tilePositionStrategy, tileNumberStrategy);
         this.outputHandler = outputHandler;
         this.inputHandler = inputHandler;
     }
@@ -48,7 +52,7 @@ public class Game2048 {
     }
 
     private void actOnGameBoard(Direction directionToMoveTile, GameLevel gameLevel) {
-        gameBoard.moveAndMergeTiles(directionToMoveTile, gameLevel);
+        gameBoard.applyUserActionOnBoard(directionToMoveTile, gameLevel);
 
         if (gameBoard.isMovedThisTime()) {
             moveCount++;
