@@ -14,7 +14,6 @@ public class GameBoard {
 
     private Tile[][] board;
     private boolean movedThisTime = false;
-    private GameStatus gameStatus;
 
     public GameBoard(TilePositionStrategy tilePositionStrategy,
                      TileNumberStrategy tileNumberStrategy) {
@@ -22,12 +21,9 @@ public class GameBoard {
         this.tileNumberStrategy = tileNumberStrategy;
     }
 
-    public void initializeGame(GameLevel gameLevel) {
-        gameStatus = GameStatus.IN_PROGRESS;
+    public void initializeGameBoard(GameLevel gameLevel) {
         generateInitialBoard(gameLevel);
-
-        assignNewNumberTile(extractEmptyTilePositions());
-        assignNewNumberTile(extractEmptyTilePositions());
+        spawnNewTiles(2);
     }
 
     private void generateInitialBoard(GameLevel gameLevel) {
@@ -38,15 +34,46 @@ public class GameBoard {
                 .forEach(tiles -> Arrays.fill(tiles, Tile.empty()));
     }
 
-    public void applyUserActionOnBoard(Direction direction, GameLevel gameLevel) {
+    public void applyUserActionOnBoard(Direction direction) {
         moveTilesTo(direction);
 
         List<TilePosition> emptyTilePoints = extractEmptyTilePositions();
-        updateGameStatus(emptyTilePoints, gameLevel);
 
         if (movedThisTime && !emptyTilePoints.isEmpty()) {
-            assignNewNumberTile(emptyTilePoints);
+            spawnNewTiles(1);
         }
+    }
+
+    public boolean isTargetNumberMade(GameLevel gameLevel) {
+        return Arrays.stream(board)
+                .flatMap(Arrays::stream)
+                .anyMatch(tile ->
+                        tile.getValue() == gameLevel.getTargetNumber()
+                );
+    }
+
+    public boolean isMoveUnavailable() {
+        int size = getSize();
+        for (int row = 0; row < size; row++) {
+            for (int col = 0; col < size; col++) {
+                if (canMoveAt(row, col)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    public int getValueAt(int row, int col) {
+        return board[row][col].getValue();
+    }
+
+    public int getSize() {
+        return board.length;
+    }
+
+    public boolean isMovedThisTime() {
+        return movedThisTime;
     }
 
     private void moveTilesTo(Direction direction) {
@@ -64,7 +91,6 @@ public class GameBoard {
             insertLine(index, direction, mergedLine, size);
         }
     }
-
     private Tile[] extractLine(int lineIndex, Direction direction, int boardSize) {
         Tile[] line = new Tile[boardSize];
         for (int i = 0; i < boardSize; i++) {
@@ -93,78 +119,38 @@ public class GameBoard {
         return emptyTilePoints;
     }
 
-    public boolean isMovedThisTime() {
-        return movedThisTime;
-    }
 
-    private void assignNewNumberTile(List<TilePosition> emptyList) {
-        TilePosition tilePosition = tilePositionStrategy.selectPosition(emptyList);
-        int newNumber = tileNumberStrategy.generateNumber();
-        board[tilePosition.getRowIndex()][tilePosition.getColIndex()] = Tile.of(newNumber);
-    }
-
-    private boolean isMergeableTilesNotExist() {
-        for (int row = 0; row < board.length; row++) {
-            for (int col = 0; col < board.length; col++) {
-                if (canMergeWithAdjacent(row, col)) {
-                    return false;
-                }
-            }
+    private void spawnNewTiles(int count) {
+        List<TilePosition> emptyTilePositions = extractEmptyTilePositions();
+        if (emptyTilePositions.isEmpty()) {
+            return;
         }
-        return true;
-    }
+        for (int i = 0; i < count; i++) {
+            TilePosition tilePosition = tilePositionStrategy.selectPosition(emptyTilePositions);
+            int newNumber = tileNumberStrategy.generateNumber();
 
-    private boolean canMergeWithAdjacent(int rowIndex, int colIndex) {
-        Tile currentTile = board[rowIndex][colIndex];
-        if (currentTile.isEmpty()) {
-            return false;
+            board[tilePosition.getRowIndex()][tilePosition.getColIndex()] = Tile.of(newNumber);
+            emptyTilePositions.remove(tilePosition);
         }
-
-        for (Direction direction : Direction.values()) {
-            int nextRow = rowIndex + direction.getRowDelta();
-            int nextCol = colIndex + direction.getColDelta();
-
-            if (nextRow >= 0 && nextRow < board.length && nextCol >= 0 && nextCol < board.length) {
-                Tile nextTile = board[nextRow][nextCol];
-                if (currentTile.hasSameValueWith(nextTile)) {
-                    return true;
-                }
-            }
-        }
-        return false;
     }
 
-    private boolean isTargetNumberMade(GameLevel gameLevel) {
-        return Arrays.stream(board)
-                .flatMap(Arrays::stream)
-                .anyMatch(tile -> tile.getValue() == gameLevel.getTargetNumber());
+
+    private boolean canMoveAt(int row, int col) {
+        int currentValue = getValueAt(row, col);
+        return isEmptyTile(currentValue)
+                || canMergeDown(row, col, currentValue)
+                || canMergeRight(row, col, currentValue);
     }
 
-    public int getValueAt(int row, int col) {
-        return board[row][col].getValue();
+    private boolean isEmptyTile(int currentValue) {
+        return currentValue == 0;
     }
 
-    public int getSize() {
-        return board.length;
+    private boolean canMergeDown(int row, int col, int currentValue) {
+        return row + 1 < getSize() && currentValue == getValueAt(row + 1, col);
     }
 
-    public boolean isInProgress() {
-        return gameStatus == GameStatus.IN_PROGRESS;
-    }
-
-    public boolean isCompleted() {
-        return gameStatus == GameStatus.COMPLETED;
-    }
-
-    public boolean isFailed() {
-        return gameStatus == GameStatus.FAILED;
-    }
-
-    private void updateGameStatus(List<TilePosition> emptyTilePoints, GameLevel gameLevel) {
-        if (isTargetNumberMade(gameLevel)) {
-            gameStatus = GameStatus.COMPLETED;
-        } else if (emptyTilePoints.isEmpty() && isMergeableTilesNotExist()) {
-            gameStatus = GameStatus.FAILED;
-        }
+    private boolean canMergeRight(int row, int col, int currentValue) {
+        return col + 1 < getSize() && currentValue == getValueAt(row, col + 1);
     }
 }

@@ -1,6 +1,7 @@
 package game.io;
 
 import game.GameBoard;
+import game.GameState;
 
 public interface OutputHandler {
 
@@ -10,9 +11,9 @@ public interface OutputHandler {
 
     void showSimpleMessage(String message);
 
-    void showGameStatus(GameBoard board, int moveCount);
+    void showGameState(GameBoard board, GameState gameState);
 
-    void showGameCompletedMessage(int targetNumber, int moveCount);
+    void showGameCompletedMessage(int targetNumber, GameState gameState);
 
     void showGameFailedMessage(int targetNumber);
 }

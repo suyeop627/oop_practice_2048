@@ -1,6 +1,7 @@
 package game.io;
 
 import game.GameBoard;
+import game.GameState;
 import game.gamelevel.GameLevel;
 
 public class ConsoleOutputHandler implements OutputHandler {
@@ -28,8 +29,9 @@ public class ConsoleOutputHandler implements OutputHandler {
     }
 
     @Override
-    public void showGameStatus(GameBoard gameBoard, int moveCount) {
-        System.out.println("Moves : " + moveCount);
+    public void showGameState(GameBoard gameBoard, GameState gameState) {
+        int totalMoveCount = gameState.getMoveCount();
+        System.out.println("Moves : " + totalMoveCount);
 
         for (int row = 0; row < gameBoard.getSize(); row++) {
             for (int col = 0; col < gameBoard.getSize(); col++) {
@@ -40,8 +42,9 @@ public class ConsoleOutputHandler implements OutputHandler {
     }
 
     @Override
-    public void showGameCompletedMessage(int targetNumber, int moveCount) {
-        System.out.printf("You made %d!, Congratulations for clear this game with %d moves.", targetNumber, moveCount);
+    public void showGameCompletedMessage(int targetNumber, GameState gameState) {
+        int totalMoveCount = gameState.getMoveCount();
+        System.out.printf("You made %d!, Congratulations for clear this game with %d moves.", targetNumber, totalMoveCount);
     }
 
     @Override

@@ -12,49 +12,48 @@ public class Game2048 {
     private final OutputHandler outputHandler;
     private final InputHandler inputHandler;
     private final GameBoard gameBoard;
-    private int moveCount = 0;
+    private final GameState gameState;
+
 
     public Game2048(InputHandler inputHandler, OutputHandler outputHandler,
                     TilePositionStrategy tilePositionStrategy,
                     TileNumberStrategy tileNumberStrategy) {
         this.gameBoard = new GameBoard(tilePositionStrategy, tileNumberStrategy);
+        this.gameState = new GameState();
         this.outputHandler = outputHandler;
         this.inputHandler = inputHandler;
     }
 
     public void run() {
         GameLevel gameLevel = getGameLevel();
-        gameBoard.initializeGame(gameLevel);
+        gameBoard.initializeGameBoard(gameLevel);
 
         outputHandler.showGameStartMessage();
 
-        while (gameBoard.isInProgress()) {
+        while (gameState.isInProgress()) {
             try {
-                outputHandler.showGameStatus(gameBoard, moveCount);
+                outputHandler.showGameState(gameBoard, gameState);
 
                 Direction directionToMoveTile = inputHandler.getMovingDirectionFromUser();
 
-                actOnGameBoard(directionToMoveTile, gameLevel);
+                gameBoard.applyUserActionOnBoard(directionToMoveTile);
+
+                gameState.updateWith(gameBoard, gameLevel);
+
             } catch (GameException e) {
                 outputHandler.showSimpleMessage(e.getMessage());
             } catch (Exception e) {
                 e.printStackTrace();
             }
         }
-        outputHandler.showGameStatus(gameBoard, moveCount);
-        if (gameBoard.isCompleted()) {
-            outputHandler.showGameCompletedMessage(gameLevel.getTargetNumber(), moveCount);
+
+        outputHandler.showGameState(gameBoard, gameState);
+
+        if (gameState.isCompleted()) {
+            outputHandler.showGameCompletedMessage(gameLevel.getTargetNumber(), gameState);
         }
-        if (gameBoard.isFailed()) {
+        if (gameState.isFailed()) {
             outputHandler.showGameFailedMessage(gameLevel.getTargetNumber());
-        }
-    }
-
-    private void actOnGameBoard(Direction directionToMoveTile, GameLevel gameLevel) {
-        gameBoard.applyUserActionOnBoard(directionToMoveTile, gameLevel);
-
-        if (gameBoard.isMovedThisTime()) {
-            moveCount++;
         }
     }
 
