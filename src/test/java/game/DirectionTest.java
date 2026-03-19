@@ -93,14 +93,11 @@ class DirectionTest {
     @DisplayName("w,s,d,f가 아닌 문자가 입력된 경우 GameException을 던진다.")
     @ParameterizedTest
     @ValueSource(strings = {"1", "aa", "q"})
-    void fromTest_wrongCommand(String command) {
-        // given
-        String wrongCommand = "";
-
-        // when // then
+    void fromTest_wrongCommand(String wrongCommand) {
+        // given // when // then
         assertThatThrownBy(() -> Direction.from(wrongCommand))
                 .isInstanceOf(GameException.class)
-                .hasMessage("잘못된 방향을 입력했습니다. w(상),s(하),d(좌),a(우) 로 방향을 입력해주세요.");
+                .hasMessage("잘못된 방향을 입력했습니다. w(상),s(하),a(좌),d(우) 로 방향을 입력해주세요.");
     }
 
 }

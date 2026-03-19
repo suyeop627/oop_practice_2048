@@ -36,4 +36,12 @@ public class TilePosition {
     public int hashCode() {
         return Objects.hash(getRowIndex(), getColIndex());
     }
+
+    public TilePosition getDown() {
+        return of(rowIndex + 1, colIndex);
+    }
+
+    public TilePosition getRight() {
+        return of(rowIndex, colIndex + 1);
+    }
 }

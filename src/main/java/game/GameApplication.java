@@ -15,6 +15,7 @@ public class GameApplication {
         TilePositionStrategy tilePositionStrategy = new RandomTilePositionStrategy();
         TileNumberStrategy tileNumberStrategy = new RandomTileNumberStrategy();
         Game2048 game2048 = new Game2048(inputHandler, outputHandler, tilePositionStrategy, tileNumberStrategy);
+
         game2048.run();
     }
 }

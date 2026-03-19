@@ -1,7 +1,6 @@
 package game;
 
 import game.gamelevel.GameLevel;
-import game.random.RandomTilePositionStrategy;
 import game.random.TileNumberStrategy;
 import game.random.TilePositionStrategy;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,12 +16,19 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class GameBoardTest {
+    private GameBoard gameBoard;
 
+    @BeforeEach
+    void setUp() {
+        TilePositionStrategy fakePositionStrategy = List::getFirst;
+        TileNumberStrategy fakeNumberStrategy = () -> 2;
+
+        gameBoard = new GameBoard(fakePositionStrategy, fakeNumberStrategy);
+    }
 
     @Nested
     @DisplayName("initializeGame")
     class InitializeGame {
-        private final GameBoard gameBoard = new GameBoard(new RandomTilePositionStrategy(), () -> 2);
 
         @DisplayName("GameLevel에 지정된 크기만큼 배열이 생성된다.")
         @ParameterizedTest
@@ -65,16 +71,6 @@ class GameBoardTest {
     @Nested
     @DisplayName("applyUserActionOnBoardTest")
     class ApplyUserActionOnBoard {
-
-        private GameBoard gameBoard;
-
-        @BeforeEach
-        void setUp() {
-            TilePositionStrategy fakePositionStrategy = List::getFirst;
-            TileNumberStrategy fakeNumberStrategy = () -> 2;
-
-            gameBoard = new GameBoard(fakePositionStrategy, fakeNumberStrategy);
-        }
 
         @Test
         @DisplayName("LEFT 방향으로 이동 시 타일이 병합되고, movedThisTime이 true가 되며, 새 타일이 생성된다.")
@@ -219,42 +215,62 @@ class GameBoardTest {
 
     }
 
-    @DisplayName("목표 숫자의 생성 여부를 확인한다.")
-    @Test
-    void isTargetNumberMade() throws Exception {
-        // given
-        TilePositionStrategy fakePositionStrategy = List::getFirst;
-        TileNumberStrategy fakeNumberStrategy = () -> 2;
+    @Nested
+    @DisplayName("isTargetNumberMade")
+    class isTargetNumberMade {
+        @DisplayName("목표 숫자의 존재 여부를 확인한다.")
+        @Test
+        void isTargetNumberMade_true() throws Exception {
+            // given
+            TilePositionStrategy fakePositionStrategy = List::getFirst;
+            TileNumberStrategy fakeNumberStrategy = () -> 2;
 
-        GameBoard gameBoard = new GameBoard(fakePositionStrategy, fakeNumberStrategy);
+            GameBoard gameBoard = new GameBoard(fakePositionStrategy, fakeNumberStrategy);
 
-        Tile[][] customBoard = {
-                {Tile.of(2048), Tile.empty(), Tile.empty(), Tile.empty()},
-                {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()},
-                {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()},
-                {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()}
-        };
-        setCustomBoard(gameBoard, customBoard);
+            Tile[][] customBoard = {
+                    {Tile.of(2048), Tile.empty(), Tile.empty(), Tile.empty()},
+                    {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()},
+                    {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()},
+                    {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()}
+            };
+            setCustomBoard(gameBoard, customBoard);
 
-        // when
-        boolean targetNumberMade = gameBoard.isTargetNumberMade(GameLevel.HARD);
+            // when
+            boolean targetNumberMade = gameBoard.isTargetNumberMade(GameLevel.HARD);
 
-        // then
-        assertThat(targetNumberMade).isTrue();
+            // then
+            assertThat(targetNumberMade).isTrue();
+        }
+
+        @DisplayName("목표 숫자가 존재하지 않으면 false를 반환한다.")
+        @Test
+        void isTargetNumberMade_false() throws Exception {
+            // given
+            TilePositionStrategy fakePositionStrategy = List::getFirst;
+            TileNumberStrategy fakeNumberStrategy = () -> 2;
+            GameBoard gameBoard = new GameBoard(fakePositionStrategy, fakeNumberStrategy);
+
+            Tile[][] customBoard = {
+                    {Tile.of(1024), Tile.empty(), Tile.empty(), Tile.empty()}, // 2048이 아님
+                    {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()},
+                    {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()},
+                    {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()}
+            };
+            setCustomBoard(gameBoard, customBoard);
+
+            // when
+            boolean targetNumberMade = gameBoard.isTargetNumberMade(GameLevel.HARD);
+
+            // then
+            assertThat(targetNumberMade).isFalse();
+        }
+
     }
+
 
     @Nested
     @DisplayName("isMoveUnavailable")
     class IsMoveUnavailable {
-        private GameBoard gameBoard;
-
-        @BeforeEach
-        void setUp() {
-            TilePositionStrategy fakePositionStrategy = List::getFirst;
-            TileNumberStrategy fakeNumberStrategy = () -> 2;
-
-            gameBoard = new GameBoard(fakePositionStrategy, fakeNumberStrategy);
-        }
 
         @DisplayName("0인 타일이 존재하면 이동 가능한 것으로 판단한다.")
         @Test
@@ -334,11 +350,18 @@ class GameBoardTest {
         }
     }
 
-
     private void setCustomBoard(GameBoard gameBoard, Tile[][] customBoard) throws Exception {
-        Field boardField = GameBoard.class.getDeclaredField("board");
-        boardField.setAccessible(true);
-        boardField.set(gameBoard, customBoard);
-    }
+        int size = customBoard.length;
+        TileGrid tileGrid = new TileGrid(size);
 
+        for (int row = 0; row < size; row++) {
+            for (int col = 0; col < size; col++) {
+                tileGrid.setTileAt(customBoard[row][col], TilePosition.of(row, col));
+            }
+        }
+
+        Field tileGridField = GameBoard.class.getDeclaredField("tileGrid");
+        tileGridField.setAccessible(true);
+        tileGridField.set(gameBoard, tileGrid);
+    }
 }
