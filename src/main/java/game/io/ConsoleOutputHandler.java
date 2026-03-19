@@ -16,7 +16,7 @@ public class ConsoleOutputHandler implements OutputHandler {
         for (GameLevel gameLevel : GameLevel.values()) {
             System.out.printf(
                     "> %d. %s",
-                    gameLevel.ordinal()+1,
+                    gameLevel.ordinal() + 1,
                     gameLevel.getDescription()
             );
         }
@@ -43,6 +43,7 @@ public class ConsoleOutputHandler implements OutputHandler {
     public void showGameCompletedMessage(int targetNumber, int moveCount) {
         System.out.printf("You made %d!, Congratulations for clear this game with %d moves.", targetNumber, moveCount);
     }
+
     @Override
     public void showGameFailedMessage(int targetNumber) {
         System.out.printf("Failed to make %d. game ended.", targetNumber);

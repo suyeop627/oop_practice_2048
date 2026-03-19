@@ -9,11 +9,10 @@ import game.random.TilePositionStrategy;
 
 public class Game2048 {
 
-    private int moveCount = 0;
-
     private final OutputHandler outputHandler;
     private final InputHandler inputHandler;
     private final GameBoard gameBoard;
+    private int moveCount = 0;
 
     public Game2048(InputHandler inputHandler, OutputHandler outputHandler,
                     TilePositionStrategy tilePositionStrategy,

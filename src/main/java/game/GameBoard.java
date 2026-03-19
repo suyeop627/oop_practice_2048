@@ -34,11 +34,8 @@ public class GameBoard {
         int size = gameLevel.getLengthOfSide();
         board = new Tile[size][size];
 
-        for (int row = 0; row < size; row++) {
-            for (int col = 0; col < size; col++) {
-                board[row][col] = Tile.empty();
-            }
-        }
+        Arrays.stream(board)
+                .forEach(tiles -> Arrays.fill(tiles, Tile.empty()));
     }
 
     public void applyUserActionOnBoard(Direction direction, GameLevel gameLevel) {

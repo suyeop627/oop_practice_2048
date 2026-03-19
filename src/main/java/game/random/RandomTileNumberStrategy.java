@@ -2,7 +2,7 @@ package game.random;
 
 import java.util.Random;
 
-public class RandomTileNumberStrategy implements TileNumberStrategy{
+public class RandomTileNumberStrategy implements TileNumberStrategy {
     private static final Random RANDOM = new Random();
 
     @Override

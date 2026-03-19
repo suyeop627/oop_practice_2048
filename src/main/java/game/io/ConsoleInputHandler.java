@@ -5,7 +5,6 @@ import game.exception.GameException;
 import game.gamelevel.GameLevel;
 
 import java.util.Scanner;
-import java.util.Set;
 
 public class ConsoleInputHandler implements InputHandler {
 
