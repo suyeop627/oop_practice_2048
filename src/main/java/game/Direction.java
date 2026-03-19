@@ -3,11 +3,39 @@ package game;
 import game.exception.GameException;
 
 public enum Direction {
-    UP(-1, 0),
-    DOWN(1, 0),
-    LEFT(0, -1),
-    RIGHT(0, 1),
-    ;
+    UP(-1, 0) {
+        @Override
+        public TilePosition getBoardPosition(int lineIndexInBoard, int indexInLine, int boardSize) {
+            return TilePosition.of(indexInLine, lineIndexInBoard);
+        }
+    },
+    DOWN(1, 0) {
+        @Override
+        public TilePosition getBoardPosition(int lineIndexInBoard, int indexInLine, int boardSize) {
+            return TilePosition.of(boardSize - 1 - indexInLine, lineIndexInBoard);
+        }
+    },
+    LEFT(0, -1) {
+        @Override
+        public TilePosition getBoardPosition(int lineIndexInBoard, int indexInLine, int boardSize) {
+            return TilePosition.of(lineIndexInBoard, indexInLine);
+        }
+    },
+    RIGHT(0, 1) {
+        @Override
+        public TilePosition getBoardPosition(int lineIndexInBoard, int indexInLine, int boardSize) {
+            return TilePosition.of(lineIndexInBoard, boardSize - 1 - indexInLine);
+        }
+    };
+
+    /**
+     *
+     * @param lineIndexInBoard: board에서 Direction 기준으로 몇번째 줄인지 (UP/DOWN: 보드의 colIndex, LEFT/RIGHT: 보드의 rowIndex)
+     * @param indexInLine: line안에서 몇번째 요소인지(0 ~ boardSize -1)
+     * @param boardSize: board 크기
+     * @return TilePosition
+     */
+    public abstract TilePosition getBoardPosition(int lineIndexInBoard, int indexInLine, int boardSize);
 
     private final int rowDelta;
     private final int colDelta;

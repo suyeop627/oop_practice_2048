@@ -65,27 +65,19 @@ public class GameBoard {
         }
     }
 
-    private Tile[] extractLine(int index, Direction direction, int size) {
-        Tile[] line = new Tile[size];
-        for (int j = 0; j < size; j++) {
-            switch (direction) {
-                case UP -> line[j] = board[j][index];
-                case DOWN -> line[j] = board[size - 1 - j][index];
-                case LEFT -> line[j] = board[index][j];
-                case RIGHT -> line[j] = board[index][size - 1 - j];
-            }
+    private Tile[] extractLine(int lineIndex, Direction direction, int boardSize) {
+        Tile[] line = new Tile[boardSize];
+        for (int i = 0; i < boardSize; i++) {
+            TilePosition position = direction.getBoardPosition(lineIndex, i, boardSize);
+            line[i] = board[position.getRowIndex()][position.getColIndex()];
         }
         return line;
     }
 
-    private void insertLine(int index, Direction direction, Tile[] line, int size) {
-        for (int j = 0; j < size; j++) {
-            switch (direction) {
-                case UP -> board[j][index] = line[j];
-                case DOWN -> board[size - 1 - j][index] = line[j];
-                case LEFT -> board[index][j] = line[j];
-                case RIGHT -> board[index][size - 1 - j] = line[j];
-            }
+    private void insertLine(int lineIndex, Direction direction, Tile[] line, int boardSize) {
+        for (int i = 0; i < boardSize; i++) {
+            TilePosition pos = direction.getBoardPosition(lineIndex, i, boardSize);
+            board[pos.getRowIndex()][pos.getColIndex()] = line[i];
         }
     }
 

@@ -1,5 +1,7 @@
 package game;
 
+import java.util.Objects;
+
 public class TilePosition {
     private final int rowIndex;
     private final int colIndex;
@@ -22,5 +24,16 @@ public class TilePosition {
 
     public int getColIndex() {
         return colIndex;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof TilePosition that)) return false;
+        return getRowIndex() == that.getRowIndex() && getColIndex() == that.getColIndex();
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getRowIndex(), getColIndex());
     }
 }
