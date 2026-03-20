@@ -22,7 +22,7 @@ class TileGridTest {
         // then
         for (int i = 0; i < size; i++) {
             for (int j = 0; j < size; j++) {
-                assertThat(tileGrid.getTileAt(i, j).isEmpty());
+                assertThat(tileGrid.getTileAt(i, j).isEmpty()).isTrue();
             }
         }
 
@@ -326,4 +326,98 @@ class TileGridTest {
                 );
     }
 
+    @Nested
+    @DisplayName("hasEmptyOrSameAdjacentValue")
+    class HasEmptyOrSameAdjacentValue {
+
+        @DisplayName("0인 타일이 존재하면 이동 가능한 것으로 판단한다.")
+        @Test
+        void hasEmptyOrSameAdjacentValue_withZeroTile() {
+            // given
+            Tile[][] customBoard = {
+                    {Tile.of(2), Tile.of(16), Tile.of(8), Tile.of(4)},
+                    {Tile.of(4), Tile.of(2), Tile.of(64), Tile.of(2)},
+                    {Tile.of(8), Tile.of(4), Tile.of(128), Tile.of(0)},
+                    {Tile.of(16), Tile.of(8), Tile.of(4), Tile.of(2)}
+            };
+            TileGrid tileGrid = createTileGridFrom(customBoard);
+
+            // when
+            boolean hasEmptyOrSameAdjacentValue = tileGrid.hasEmptyOrSameAdjacentValue();
+
+            // then
+            assertThat(hasEmptyOrSameAdjacentValue).isTrue();
+        }
+
+        @DisplayName("우측에 있는 타일과 동일한 숫자를 가진다면 이동 가능한 것으로 판단한다.")
+        @Test
+        void hasEmptyOrSameAdjacentValue_sameWithRightTile() {
+            // given
+            Tile[][] customBoard = {
+                    {Tile.of(2), Tile.of(2), Tile.of(8), Tile.of(4)},
+                    {Tile.of(4), Tile.of(64), Tile.of(64), Tile.of(2)},
+                    {Tile.of(8), Tile.of(4), Tile.of(128), Tile.of(64)},
+                    {Tile.of(16), Tile.of(8), Tile.of(4), Tile.of(2)}
+            };
+            TileGrid tileGrid = createTileGridFrom(customBoard);
+
+            // when
+            boolean hasEmptyOrSameAdjacentValue = tileGrid.hasEmptyOrSameAdjacentValue();
+
+            // then
+            assertThat(hasEmptyOrSameAdjacentValue).isTrue();
+        }
+
+        @DisplayName("우측에 있는 타일과 동일한 숫자를 가진다면 이동 가능한 것으로 판단한다.")
+        @Test
+        void hasEmptyOrSameAdjacentValue_sameWithDownTile() {
+            // given
+            Tile[][] customBoard = {
+                    {Tile.of(2), Tile.of(2), Tile.of(8), Tile.of(4)},
+                    {Tile.of(4), Tile.of(64), Tile.of(256), Tile.of(2)},
+                    {Tile.of(8), Tile.of(64), Tile.of(128), Tile.of(64)},
+                    {Tile.of(16), Tile.of(8), Tile.of(4), Tile.of(2)}
+            };
+            TileGrid tileGrid = createTileGridFrom(customBoard);
+
+            // when
+            boolean hasEmptyOrSameAdjacentValue = tileGrid.hasEmptyOrSameAdjacentValue();
+
+            // then
+            assertThat(hasEmptyOrSameAdjacentValue).isTrue();
+        }
+
+        @DisplayName("0인 타일이 없으며, 우,하 방향으로 동일한 타일이 없으면 이동 불가능한 것으로 판단한다.")
+        @Test
+        void hasEmptyOrSameAdjacentValue_cannotMove() {
+            // given
+            Tile[][] customBoard = {
+                    {Tile.of(2), Tile.of(16), Tile.of(8), Tile.of(4)},
+                    {Tile.of(4), Tile.of(2), Tile.of(64), Tile.of(2)},
+                    {Tile.of(8), Tile.of(4), Tile.of(128), Tile.of(16)},
+                    {Tile.of(16), Tile.of(8), Tile.of(4), Tile.of(2)}
+            };
+            TileGrid tileGrid = createTileGridFrom(customBoard);
+
+            // when
+            boolean hasEmptyOrSameAdjacentValue = tileGrid.hasEmptyOrSameAdjacentValue();
+
+            // then
+            assertThat(hasEmptyOrSameAdjacentValue).isFalse();
+        }
+    }
+
+
+    private TileGrid createTileGridFrom(Tile[][] tiles) {
+        int size = tiles.length;
+        TileGrid tileGrid = new TileGrid(size);
+
+        for (int row = 0; row < size; row++) {
+            for (int col = 0; col < size; col++) {
+                tileGrid.setTileAt(tiles[row][col], TilePosition.of(row, col));
+            }
+        }
+
+        return tileGrid;
+    }
 }

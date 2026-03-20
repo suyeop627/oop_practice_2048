@@ -11,7 +11,7 @@ public class GameState {
         this.moveCount = 0;
     }
 
-    public void updateWith(GameBoard board, GameLevel gameLevel) {
+    public void updateWith(GameBoard board, GameLevel gameLevel, boolean isMoved) {
         if (isGameCompleted(board, gameLevel)) {
             status = GameStatus.COMPLETED;
             return;
@@ -20,7 +20,7 @@ public class GameState {
             status = GameStatus.FAILED;
             return;
         }
-        if (board.isMovedThisTime()) {
+        if (isMoved) {
             moveCount++;
         }
     }

@@ -37,9 +37,9 @@ class GameStateTest {
         // given
         GameState gameState = new GameState();
         stubGameBoard.setTargetNumberMade(true);
-
+        boolean isMoved = true;
         // when
-        gameState.updateWith(stubGameBoard, gameLevel);
+        gameState.updateWith(stubGameBoard, gameLevel, isMoved);
 
         // then
         assertThat(gameState.isCompleted()).isTrue();
@@ -52,9 +52,10 @@ class GameStateTest {
         // given
         GameState gameState = new GameState();
         stubGameBoard.setMoveUnavailable(true);
+        boolean isMoved = true;
 
         // when
-        gameState.updateWith(stubGameBoard, gameLevel);
+        gameState.updateWith(stubGameBoard, gameLevel, isMoved);
 
         // then
         assertThat(gameState.isFailed()).isTrue();
@@ -66,10 +67,10 @@ class GameStateTest {
     void updateWith_increaseMoveCount() {
         // given
         GameState gameState = new GameState();
-        stubGameBoard.setMovedThisTime(true);
+        boolean isMoved = true;
 
         // when
-        gameState.updateWith(stubGameBoard, gameLevel);
+        gameState.updateWith(stubGameBoard, gameLevel, isMoved);
 
         // then
         assertThat(gameState.getMoveCount()).isEqualTo(1);
@@ -81,10 +82,10 @@ class GameStateTest {
     void updateWith_moveCountNotIncreased() {
         // given
         GameState gameState = new GameState();
-        stubGameBoard.setMovedThisTime(false);
+        boolean isMoved = false;
 
         // when
-        gameState.updateWith(stubGameBoard, gameLevel);
+        gameState.updateWith(stubGameBoard, gameLevel, isMoved);
 
         // then
         assertThat(gameState.getMoveCount()).isZero();
@@ -96,10 +97,10 @@ class GameStateTest {
         // given
         GameState gameState = new GameState();
         stubGameBoard.setTargetNumberMade(true);
-        stubGameBoard.setMovedThisTime(true);
+        boolean isMoved = true;
 
         // when
-        gameState.updateWith(stubGameBoard, gameLevel);
+        gameState.updateWith(stubGameBoard, gameLevel, isMoved);
 
         // then
         assertThat(gameState.isCompleted()).isTrue();
@@ -112,7 +113,6 @@ class GameStateTest {
     private static class StubGameBoard extends GameBoard {
         private boolean targetNumberMade = false;
         private boolean moveUnavailable = false;
-        private boolean movedThisTime = false;
 
         @Override
         public boolean isTargetNumberMade(GameLevel gameLevel) {
@@ -122,11 +122,6 @@ class GameStateTest {
         @Override
         public boolean isMoveUnavailable() {
             return moveUnavailable;
-        }
-
-        @Override
-        public boolean isMovedThisTime() {
-            return movedThisTime;
         }
 
         public StubGameBoard() {
@@ -139,10 +134,6 @@ class GameStateTest {
 
         public void setMoveUnavailable(boolean moveUnavailable) {
             this.moveUnavailable = moveUnavailable;
-        }
-
-        public void setMovedThisTime(boolean movedThisTime) {
-            this.movedThisTime = movedThisTime;
         }
     }
 }

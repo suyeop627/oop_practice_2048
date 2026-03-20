@@ -7,11 +7,10 @@ import game.random.TilePositionStrategy;
 import java.util.List;
 
 public class GameBoard {
-    public final TilePositionStrategy tilePositionStrategy;
-    public final TileNumberStrategy tileNumberStrategy;
+    private final TilePositionStrategy tilePositionStrategy;
+    private final TileNumberStrategy tileNumberStrategy;
 
     private TileGrid tileGrid;
-    private boolean movedThisTime = false;
 
     public GameBoard(TilePositionStrategy tilePositionStrategy,
                      TileNumberStrategy tileNumberStrategy) {
@@ -29,12 +28,13 @@ public class GameBoard {
         tileGrid = new TileGrid(size);
     }
 
-    public void applyUserActionOnBoard(Direction direction) {
-        moveTilesTo(direction);
+    public boolean applyUserActionOnBoard(Direction direction) {
+        boolean isMoved = moveTilesTo(direction);
 
-        if (movedThisTime && tileGrid.hasEmptyTile()) {
+        if (isMoved && tileGrid.hasEmptyTile()) {
             spawnNewTiles(1);
         }
+        return isMoved;
     }
 
     public boolean isTargetNumberMade(GameLevel gameLevel) {
@@ -43,16 +43,7 @@ public class GameBoard {
     }
 
     public boolean isMoveUnavailable() {
-        int size = getSize();
-        for (int row = 0; row < size; row++) {
-            for (int col = 0; col < size; col++) {
-                TilePosition position = TilePosition.of(row, col);
-                if (canMoveOrMergeFrom(position)) {
-                    return false;
-                }
-            }
-        }
-        return true;
+        return !tileGrid.hasEmptyOrSameAdjacentValue();
     }
 
     public int getValueAt(int row, int col) {
@@ -64,12 +55,8 @@ public class GameBoard {
         return tileGrid.getSize();
     }
 
-    public boolean isMovedThisTime() {
-        return movedThisTime;
-    }
-
-    private void moveTilesTo(Direction direction) {
-        movedThisTime = false;
+    private boolean moveTilesTo(Direction direction) {
+        boolean movedAnyTile = false;
         int size = tileGrid.getSize();
 
         for (int lineIndex = 0; lineIndex < size; lineIndex++) {
@@ -77,11 +64,12 @@ public class GameBoard {
             Line mergedLine = originalLine.merge();
 
             if (!originalLine.equals(mergedLine)) {
-                movedThisTime = true;
+                movedAnyTile = true;
             }
 
             tileGrid.insertLine(lineIndex, direction, mergedLine);
         }
+        return movedAnyTile;
     }
 
     private void spawnNewTiles(int count) {
@@ -97,30 +85,5 @@ public class GameBoard {
             tileGrid.setTileAt(tile, tilePosition);
             emptyTilePositions.remove(tilePosition);
         }
-    }
-
-    private boolean canMoveOrMergeFrom(TilePosition position) {
-        Tile tile = tileGrid.getTileAt(position);
-        return tile.isEmpty()
-                || canMergeDown(tile, position)
-                || canMergeRight(tile, position);
-    }
-
-    private boolean canMergeDown(Tile tile, TilePosition position) {
-        TilePosition downPosition = position.getDown();
-        if(tileGrid.isInvalid(downPosition)){
-            return false;
-        }
-        Tile downTile = tileGrid.getTileAt(downPosition);
-        return tile.hasSameValueWith(downTile);
-    }
-
-    private boolean canMergeRight(Tile tile, TilePosition position) {
-        TilePosition rightPosition = position.getRight();
-        if(tileGrid.isInvalid(rightPosition)){
-            return false;
-        }
-        Tile rightTile = tileGrid.getTileAt(rightPosition);
-        return tile.hasSameValueWith(rightTile);
     }
 }

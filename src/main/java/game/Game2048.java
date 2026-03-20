@@ -36,9 +36,9 @@ public class Game2048 {
 
                 Direction directionToMoveTile = inputHandler.getMovingDirectionFromUser();
 
-                gameBoard.applyUserActionOnBoard(directionToMoveTile);
+                boolean isMoved = gameBoard.applyUserActionOnBoard(directionToMoveTile);
 
-                gameState.updateWith(gameBoard, gameLevel);
+                gameState.updateWith(gameBoard, gameLevel, isMoved);
 
             } catch (GameException e) {
                 outputHandler.showSimpleMessage(e.getMessage());

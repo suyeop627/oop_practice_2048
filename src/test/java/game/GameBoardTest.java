@@ -82,14 +82,14 @@ class GameBoardTest {
                     {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()},
                     {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()}
             };
-            setCustomBoard(gameBoard, customBoard);
+            setCustomTileGridOnGameBoard(gameBoard, customBoard);
 
             // when
-            gameBoard.applyUserActionOnBoard(Direction.LEFT);
+            boolean isMoved = gameBoard.applyUserActionOnBoard(Direction.LEFT);
 
-            // then:
+            // then
             assertThat(gameBoard.getValueAt(0, 0)).isEqualTo(4);
-            assertThat(gameBoard.isMovedThisTime()).isTrue();
+            assertThat(isMoved).isTrue();
             assertThat(gameBoard.getValueAt(0, 1)).isEqualTo(2);
         }
 
@@ -104,14 +104,14 @@ class GameBoardTest {
                     {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()},
                     {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()}
             };
-            setCustomBoard(gameBoard, customBoard);
+            setCustomTileGridOnGameBoard(gameBoard, customBoard);
 
             // when
-            gameBoard.applyUserActionOnBoard(Direction.RIGHT);
+            boolean isMoved = gameBoard.applyUserActionOnBoard(Direction.RIGHT);
 
-            // then:
+            // then
             assertThat(gameBoard.getValueAt(0, 3)).isEqualTo(4);
-            assertThat(gameBoard.isMovedThisTime()).isTrue();
+            assertThat(isMoved).isTrue();
             assertThat(gameBoard.getValueAt(0, 0)).isEqualTo(2);
         }
 
@@ -125,14 +125,14 @@ class GameBoardTest {
                     {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()},
                     {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()}
             };
-            setCustomBoard(gameBoard, customBoard);
+            setCustomTileGridOnGameBoard(gameBoard, customBoard);
 
             // when
-            gameBoard.applyUserActionOnBoard(Direction.UP);
+            boolean isMoved = gameBoard.applyUserActionOnBoard(Direction.UP);
 
-            // then:
+            // then
             assertThat(gameBoard.getValueAt(0, 0)).isEqualTo(4);
-            assertThat(gameBoard.isMovedThisTime()).isTrue();
+            assertThat(isMoved).isTrue();
             assertThat(gameBoard.getValueAt(0, 1)).isEqualTo(2);
         }
 
@@ -146,14 +146,14 @@ class GameBoardTest {
                     {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()},
                     {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()}
             };
-            setCustomBoard(gameBoard, customBoard);
+            setCustomTileGridOnGameBoard(gameBoard, customBoard);
 
             // when
-            gameBoard.applyUserActionOnBoard(Direction.DOWN);
+            boolean isMoved = gameBoard.applyUserActionOnBoard(Direction.DOWN);
 
-            // then:
+            // then
             assertThat(gameBoard.getValueAt(3, 0)).isEqualTo(4);
-            assertThat(gameBoard.isMovedThisTime()).isTrue();
+            assertThat(isMoved).isTrue();
             assertThat(gameBoard.getValueAt(0, 0)).isEqualTo(2);
         }
 
@@ -167,10 +167,10 @@ class GameBoardTest {
                     {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()},
                     {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()}
             };
-            setCustomBoard(gameBoard, customBoard);
+            setCustomTileGridOnGameBoard(gameBoard, customBoard);
 
             // when
-            gameBoard.applyUserActionOnBoard(Direction.LEFT);
+            boolean isMoved = gameBoard.applyUserActionOnBoard(Direction.LEFT);
 
             // then
             assertThat(gameBoard.getValueAt(0, 0)).isEqualTo(2);
@@ -185,7 +185,7 @@ class GameBoardTest {
                 }
             }
 
-            assertThat(gameBoard.isMovedThisTime()).isFalse();
+            assertThat(isMoved).isFalse();
             assertThat(tileWIthValueCount).isEqualTo(2);
         }
 
@@ -200,13 +200,13 @@ class GameBoardTest {
                     {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()},
                     {Tile.of(2), Tile.of(2), Tile.of(2), Tile.of(2)}
             };
-            setCustomBoard(gameBoard, customBoard);
+            setCustomTileGridOnGameBoard(gameBoard, customBoard);
 
             // when
-            gameBoard.applyUserActionOnBoard(Direction.LEFT);
+            boolean isMoved = gameBoard.applyUserActionOnBoard(Direction.LEFT);
 
             // then
-            assertThat(gameBoard.isMovedThisTime()).isTrue();
+            assertThat(isMoved).isTrue();
             assertThat(gameBoard.getValueAt(3, 0)).isEqualTo(4);
             assertThat(gameBoard.getValueAt(3, 1)).isEqualTo(4);
             assertThat(gameBoard.getValueAt(3, 2)).isZero();
@@ -222,18 +222,13 @@ class GameBoardTest {
         @Test
         void isTargetNumberMade_true() throws Exception {
             // given
-            TilePositionStrategy fakePositionStrategy = List::getFirst;
-            TileNumberStrategy fakeNumberStrategy = () -> 2;
-
-            GameBoard gameBoard = new GameBoard(fakePositionStrategy, fakeNumberStrategy);
-
             Tile[][] customBoard = {
                     {Tile.of(2048), Tile.empty(), Tile.empty(), Tile.empty()},
                     {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()},
                     {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()},
                     {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()}
             };
-            setCustomBoard(gameBoard, customBoard);
+            setCustomTileGridOnGameBoard(gameBoard, customBoard);
 
             // when
             boolean targetNumberMade = gameBoard.isTargetNumberMade(GameLevel.HARD);
@@ -246,17 +241,13 @@ class GameBoardTest {
         @Test
         void isTargetNumberMade_false() throws Exception {
             // given
-            TilePositionStrategy fakePositionStrategy = List::getFirst;
-            TileNumberStrategy fakeNumberStrategy = () -> 2;
-            GameBoard gameBoard = new GameBoard(fakePositionStrategy, fakeNumberStrategy);
-
             Tile[][] customBoard = {
                     {Tile.of(1024), Tile.empty(), Tile.empty(), Tile.empty()}, // 2048이 아님
                     {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()},
                     {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()},
                     {Tile.empty(), Tile.empty(), Tile.empty(), Tile.empty()}
             };
-            setCustomBoard(gameBoard, customBoard);
+            setCustomTileGridOnGameBoard(gameBoard, customBoard);
 
             // when
             boolean targetNumberMade = gameBoard.isTargetNumberMade(GameLevel.HARD);
@@ -268,89 +259,7 @@ class GameBoardTest {
     }
 
 
-    @Nested
-    @DisplayName("isMoveUnavailable")
-    class IsMoveUnavailable {
-
-        @DisplayName("0인 타일이 존재하면 이동 가능한 것으로 판단한다.")
-        @Test
-        void isMoveUnavailable_withZeroTile() throws Exception {
-            // given
-            Tile[][] customBoard = {
-                    {Tile.of(2), Tile.of(16), Tile.of(8), Tile.of(4)},
-                    {Tile.of(4), Tile.of(2), Tile.of(64), Tile.of(2)},
-                    {Tile.of(8), Tile.of(4), Tile.of(128), Tile.of(0)},
-                    {Tile.of(16), Tile.of(8), Tile.of(4), Tile.of(2)}
-            };
-            setCustomBoard(gameBoard, customBoard);
-
-            // when
-            boolean moveUnavailable = gameBoard.isMoveUnavailable();
-
-            // then
-            assertThat(moveUnavailable).isFalse();
-        }
-
-        @DisplayName("우측에 있는 타일과 동일한 숫자를 가진다면 이동 가능한 것으로 판단한다.")
-        @Test
-        void isMoveUnavailable_sameWithRightTile() throws Exception {
-            // given
-            Tile[][] customBoard = {
-                    {Tile.of(2), Tile.of(2), Tile.of(8), Tile.of(4)},
-                    {Tile.of(4), Tile.of(64), Tile.of(64), Tile.of(2)},
-                    {Tile.of(8), Tile.of(4), Tile.of(128), Tile.of(64)},
-                    {Tile.of(16), Tile.of(8), Tile.of(4), Tile.of(2)}
-            };
-            setCustomBoard(gameBoard, customBoard);
-
-            // when
-            boolean moveUnavailable = gameBoard.isMoveUnavailable();
-
-            // then
-            assertThat(moveUnavailable).isFalse();
-        }
-
-        @DisplayName("우측에 있는 타일과 동일한 숫자를 가진다면 이동 가능한 것으로 판단한다.")
-        @Test
-        void isMoveUnavailable_sameWithDownTile() throws Exception {
-            // given
-            Tile[][] customBoard = {
-                    {Tile.of(2), Tile.of(2), Tile.of(8), Tile.of(4)},
-                    {Tile.of(4), Tile.of(64), Tile.of(256), Tile.of(2)},
-                    {Tile.of(8), Tile.of(64), Tile.of(128), Tile.of(64)},
-                    {Tile.of(16), Tile.of(8), Tile.of(4), Tile.of(2)}
-            };
-            setCustomBoard(gameBoard, customBoard);
-
-            // when
-            boolean moveUnavailable = gameBoard.isMoveUnavailable();
-
-            // then
-            assertThat(moveUnavailable).isFalse();
-        }
-
-        //합쳐질게 없는 경우
-        @DisplayName("0인 타일이 없으며, 우,하 방향으로 동일한 타일이 없으면 이동 불가능한 것으로 판단한다.")
-        @Test
-        void isMoveUnavailable_cannotMove() throws Exception {
-            // given
-            Tile[][] customBoard = {
-                    {Tile.of(2), Tile.of(16), Tile.of(8), Tile.of(4)},
-                    {Tile.of(4), Tile.of(2), Tile.of(64), Tile.of(2)},
-                    {Tile.of(8), Tile.of(4), Tile.of(128), Tile.of(16)},
-                    {Tile.of(16), Tile.of(8), Tile.of(4), Tile.of(2)}
-            };
-            setCustomBoard(gameBoard, customBoard);
-
-            // when
-            boolean moveUnavailable = gameBoard.isMoveUnavailable();
-
-            // then
-            assertThat(moveUnavailable).isTrue();
-        }
-    }
-
-    private void setCustomBoard(GameBoard gameBoard, Tile[][] customBoard) throws Exception {
+    private void setCustomTileGridOnGameBoard(GameBoard gameBoard, Tile[][] customBoard) throws Exception {
         int size = customBoard.length;
         TileGrid tileGrid = new TileGrid(size);
 

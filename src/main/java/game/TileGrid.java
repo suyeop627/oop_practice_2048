@@ -65,6 +65,20 @@ public class TileGrid {
         return emptyTilePoints;
     }
 
+    public boolean hasEmptyOrSameAdjacentValue() {
+        int size = getSize();
+        for (int row = 0; row < size; row++) {
+            for (int col = 0; col < size; col++) {
+                TilePosition position = TilePosition.of(row, col);
+                Tile tile = getTileAt(position);
+                if (tile.isEmpty() || hasSameAdjacentValue(tile, position)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     public void setTileAt(Tile tile, TilePosition tilePosition) {
         grid[tilePosition.getRowIndex()][tilePosition.getColIndex()] = tile;
     }
@@ -80,4 +94,27 @@ public class TileGrid {
     public int getSize() {
         return grid.length;
     }
+
+    private boolean hasSameAdjacentValue(Tile tile, TilePosition position) {
+        return isSameWithDown(tile, position) || isSameWithRight(tile, position);
+    }
+
+    private boolean isSameWithDown(Tile tile, TilePosition position) {
+        TilePosition downPosition = position.getDown();
+        if (isInvalid(downPosition)) {
+            return false;
+        }
+        Tile downTile = getTileAt(downPosition);
+        return tile.hasSameValueWith(downTile);
+    }
+
+    private boolean isSameWithRight(Tile tile, TilePosition position) {
+        TilePosition rightPosition = position.getRight();
+        if (isInvalid(rightPosition)) {
+            return false;
+        }
+        Tile rightTile = getTileAt(rightPosition);
+        return tile.hasSameValueWith(rightTile);
+    }
+
 }
