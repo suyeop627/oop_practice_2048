@@ -1,4 +1,4 @@
-package game.gamelevel;
+package game.level;
 
 import game.exception.GameException;
 import org.junit.jupiter.api.DisplayName;

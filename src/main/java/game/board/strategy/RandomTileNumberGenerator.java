@@ -1,8 +1,8 @@
-package game.random;
+package game.board.strategy;
 
 import java.util.Random;
 
-public class RandomTileNumberStrategy implements TileNumberStrategy {
+public class RandomTileNumberGenerator implements TileNumberGenerator {
     private static final Random RANDOM = new Random();
 
     @Override

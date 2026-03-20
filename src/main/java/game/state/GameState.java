@@ -1,6 +1,6 @@
-package game;
+package game.state;
 
-public enum GameStatus {
+public enum GameState {
     IN_PROGRESS,
     COMPLETED,
     FAILED

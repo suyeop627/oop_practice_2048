@@ -1,4 +1,4 @@
-package game;
+package game.board.component;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

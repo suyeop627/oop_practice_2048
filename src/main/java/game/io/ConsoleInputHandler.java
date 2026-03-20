@@ -1,8 +1,8 @@
 package game.io;
 
-import game.Direction;
+import game.direction.MoveDirection;
 import game.exception.GameException;
-import game.gamelevel.GameLevel;
+import game.level.GameLevel;
 
 import java.util.Scanner;
 
@@ -19,15 +19,11 @@ public class ConsoleInputHandler implements InputHandler {
     }
 
     @Override
-    public Direction getMovingDirectionFromUser() {
+    public MoveDirection getMoveDirectionFromUser() {
 
         String command = getStringFromUser();
 
-        return Direction.from(command);
-    }
-
-    private String getStringFromUser() {
-        return SCANNER.nextLine();
+        return MoveDirection.from(command);
     }
 
     private int getIntFromUser() {
@@ -36,5 +32,9 @@ public class ConsoleInputHandler implements InputHandler {
         } catch (NumberFormatException e) {
             throw new GameException("숫자만 입력 가능합니다.");
         }
+    }
+
+    private String getStringFromUser() {
+        return SCANNER.nextLine();
     }
 }

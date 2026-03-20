@@ -1,4 +1,4 @@
-package game;
+package game.board.component;
 
 import java.util.Objects;
 
@@ -18,6 +18,14 @@ public class TilePosition {
         return new TilePosition(rowIndex, colIndex);
     }
 
+    public TilePosition getRight() {
+        return of(rowIndex, colIndex + 1);
+    }
+
+    public TilePosition getDown() {
+        return of(rowIndex + 1, colIndex);
+    }
+
     public int getRowIndex() {
         return rowIndex;
     }
@@ -35,13 +43,5 @@ public class TilePosition {
     @Override
     public int hashCode() {
         return Objects.hash(getRowIndex(), getColIndex());
-    }
-
-    public TilePosition getDown() {
-        return of(rowIndex + 1, colIndex);
-    }
-
-    public TilePosition getRight() {
-        return of(rowIndex, colIndex + 1);
     }
 }

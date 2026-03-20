@@ -1,10 +1,10 @@
 package game.io;
 
-import game.Direction;
-import game.gamelevel.GameLevel;
+import game.direction.MoveDirection;
+import game.level.GameLevel;
 
 public interface InputHandler {
     GameLevel getGameLevelFromUser();
 
-    Direction getMovingDirectionFromUser();
+    MoveDirection getMoveDirectionFromUser();
 }

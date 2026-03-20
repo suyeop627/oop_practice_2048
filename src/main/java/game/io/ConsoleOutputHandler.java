@@ -1,8 +1,8 @@
 package game.io;
 
-import game.GameBoard;
-import game.GameState;
-import game.gamelevel.GameLevel;
+import game.board.GameBoardManager;
+import game.level.GameLevel;
+import game.state.GameStatus;
 
 public class ConsoleOutputHandler implements OutputHandler {
 
@@ -28,17 +28,17 @@ public class ConsoleOutputHandler implements OutputHandler {
     }
 
     @Override
-    public void showGameState(GameBoard gameBoard, GameState gameState) {
-        int totalMoveCount = gameState.getMoveCount();
+    public void showGameBoardWithStatus(GameBoardManager gameBoardManager, GameStatus gameStatus) {
+        int totalMoveCount = gameStatus.getMoveCount();
         System.out.println("\n[ Moves : " + totalMoveCount + " ]");
 
-        int size = gameBoard.getSize();
+        int size = gameBoardManager.getGameBoardSize();
         printHorizontalLine(size);
 
         for (int row = 0; row < size; row++) {
             System.out.print("|");
             for (int col = 0; col < size; col++) {
-                int value = gameBoard.getValueAt(row, col);
+                int value = gameBoardManager.getValueAt(row, col);
                 if (value == 0) {
                     System.out.printf("%5s ", ".");
                 } else {
@@ -53,8 +53,8 @@ public class ConsoleOutputHandler implements OutputHandler {
     }
 
     @Override
-    public void showGameCompletedMessage(int targetNumber, GameState gameState) {
-        int totalMoveCount = gameState.getMoveCount();
+    public void showGameCompletedMessage(int targetNumber, GameStatus gameStatus) {
+        int totalMoveCount = gameStatus.getMoveCount();
         System.out.println("CLEAR!");
         System.out.printf("You made %d! Congratulations for clearing this game with %d moves.\n", targetNumber, totalMoveCount);
     }

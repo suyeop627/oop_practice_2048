@@ -1,44 +1,44 @@
 package game;
 
+import game.board.GameBoardManager;
+import game.config.GameConfig;
+import game.direction.MoveDirection;
 import game.exception.GameException;
-import game.gamelevel.GameLevel;
 import game.io.InputHandler;
 import game.io.OutputHandler;
-import game.random.TileNumberStrategy;
-import game.random.TilePositionStrategy;
+import game.level.GameLevel;
+import game.state.GameStatus;
 
 public class Game2048 {
 
     private final OutputHandler outputHandler;
     private final InputHandler inputHandler;
-    private final GameBoard gameBoard;
-    private final GameState gameState;
+    private final GameBoardManager gameBoardManager;
+    private final GameStatus gameStatus;
 
 
-    public Game2048(InputHandler inputHandler, OutputHandler outputHandler,
-                    TilePositionStrategy tilePositionStrategy,
-                    TileNumberStrategy tileNumberStrategy) {
-        this.gameBoard = new GameBoard(tilePositionStrategy, tileNumberStrategy);
-        this.gameState = new GameState();
-        this.outputHandler = outputHandler;
-        this.inputHandler = inputHandler;
+    public Game2048(GameConfig gameConfig) {
+        this.inputHandler = gameConfig.getInputHandler();
+        this.outputHandler = gameConfig.getOutputHandler();
+        this.gameBoardManager = new GameBoardManager(gameConfig.getTilePositionSelector(), gameConfig.getTileNumberGenerator());
+        this.gameStatus = new GameStatus();
     }
 
     public void run() {
-        GameLevel gameLevel = getGameLevel();
-        gameBoard.initializeGameBoard(gameLevel);
+        GameLevel gameLevel = getGameLevelFromUser();
+        gameBoardManager.initializeGame(gameLevel);
 
         outputHandler.showGameStartMessage();
 
-        while (gameState.isInProgress()) {
+        while (gameStatus.isInProgress()) {
             try {
-                outputHandler.showGameState(gameBoard, gameState);
+                outputHandler.showGameBoardWithStatus(gameBoardManager, gameStatus);
 
-                Direction directionToMoveTile = inputHandler.getMovingDirectionFromUser();
+                MoveDirection moveDirection = inputHandler.getMoveDirectionFromUser();
 
-                boolean isMoved = gameBoard.applyUserActionOnBoard(directionToMoveTile);
+                boolean isMoved = gameBoardManager.applyOnGameBoard(moveDirection);
 
-                gameState.updateWith(gameBoard, gameLevel, isMoved);
+                gameStatus.updateWith(gameBoardManager, gameLevel, isMoved);
 
             } catch (GameException e) {
                 outputHandler.showSimpleMessage(e.getMessage());
@@ -47,17 +47,17 @@ public class Game2048 {
             }
         }
 
-        outputHandler.showGameState(gameBoard, gameState);
+        outputHandler.showGameBoardWithStatus(gameBoardManager, gameStatus);
 
-        if (gameState.isCompleted()) {
-            outputHandler.showGameCompletedMessage(gameLevel.getTargetNumber(), gameState);
+        if (gameStatus.isCompleted()) {
+            outputHandler.showGameCompletedMessage(gameLevel.getTargetNumber(), gameStatus);
         }
-        if (gameState.isFailed()) {
+        if (gameStatus.isFailed()) {
             outputHandler.showGameFailedMessage(gameLevel.getTargetNumber());
         }
     }
 
-    private GameLevel getGameLevel() {
+    private GameLevel getGameLevelFromUser() {
         while (true) {
             try {
                 outputHandler.showGameLevel();

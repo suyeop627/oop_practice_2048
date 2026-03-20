@@ -1,11 +1,11 @@
-package game.random;
+package game.board.strategy;
 
-import game.TilePosition;
+import game.board.component.TilePosition;
 
 import java.util.Collections;
 import java.util.List;
 
-public class RandomTilePositionStrategy implements TilePositionStrategy {
+public class RandomTilePositionSelector implements TilePositionSelector {
 
     @Override
     public TilePosition selectPosition(List<TilePosition> tilePositions) {

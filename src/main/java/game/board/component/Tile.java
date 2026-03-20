@@ -1,4 +1,4 @@
-package game;
+package game.board.component;
 
 import java.util.Objects;
 
@@ -18,8 +18,11 @@ public class Tile {
         return new Tile(value);
     }
 
-    public boolean isEmpty() {
-        return this.value == EMPTY_VALUE;
+    public Tile merge(Tile other) {
+        if (!this.hasSameValueWith(other)) {
+            throw new IllegalArgumentException("서로 다른 타일은 병합할 수 없습니다.");
+        }
+        return new Tile(this.value + other.value);
     }
 
     public boolean hasSameValueWith(Tile other) {
@@ -29,11 +32,8 @@ public class Tile {
         return this.value == other.value;
     }
 
-    public Tile merge(Tile other) {
-        if (!this.hasSameValueWith(other)) {
-            throw new IllegalArgumentException("서로 다른 타일은 병합할 수 없습니다.");
-        }
-        return new Tile(this.value + other.value);
+    public boolean isEmpty() {
+        return this.value == EMPTY_VALUE;
     }
 
     public int getValue() {

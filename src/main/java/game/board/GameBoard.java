@@ -1,34 +1,41 @@
-package game;
+package game.board;
 
-import java.util.ArrayList;
+import game.board.component.Line;
+import game.board.component.Tile;
+import game.board.component.TilePosition;
+import game.direction.MoveDirection;
+
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
-public class TileGrid {
+public class GameBoard {
     private final Tile[][] grid;
 
-    public TileGrid(int size) {
+    public GameBoard(int size) {
         this.grid = new Tile[size][size];
         Arrays.stream(grid)
                 .forEach(tiles -> Arrays.fill(tiles, Tile.empty()));
     }
 
-    public Line extractLine(int lineIndex, Direction direction) {
+    public Line extractLine(int lineIndex, MoveDirection moveDirection) {
         int size = getSize();
-
         Tile[] tiles = new Tile[size];
+
         for (int i = 0; i < size; i++) {
-            TilePosition position = direction.getBoardPosition(lineIndex, i, size);
+            TilePosition position = moveDirection.toBoardPosition(lineIndex, i, size);
             tiles[i] = getTileAt(position);
         }
         return Line.from(tiles);
     }
 
-    public void insertLine(int lineIndex, Direction direction, Line line) {
+    public void insertLine(Line line, int lineIndex, MoveDirection moveDirection) {
         int size = getSize();
         Tile[] tiles = line.getTiles();
+
         for (int i = 0; i < size; i++) {
-            TilePosition position = direction.getBoardPosition(lineIndex, i, size);
+            TilePosition position = moveDirection.toBoardPosition(lineIndex, i, size);
             setTileAt(tiles[i], position);
         }
     }
@@ -54,29 +61,17 @@ public class TileGrid {
     }
 
     public List<TilePosition> extractEmptyTilePositions() {
-        List<TilePosition> emptyTilePoints = new ArrayList<>();
-        for (int row = 0; row < grid.length; row++) {
-            for (int col = 0; col < grid.length; col++) {
-                if (grid[row][col].isEmpty()) {
-                    emptyTilePoints.add(TilePosition.of(row, col));
-                }
-            }
-        }
-        return emptyTilePoints;
+        return streamOfAllPositions()
+                .filter(pos -> getTileAt(pos).isEmpty())
+                .toList();
     }
 
     public boolean hasEmptyOrSameAdjacentValue() {
-        int size = getSize();
-        for (int row = 0; row < size; row++) {
-            for (int col = 0; col < size; col++) {
-                TilePosition position = TilePosition.of(row, col);
-                Tile tile = getTileAt(position);
-                if (tile.isEmpty() || hasSameAdjacentValue(tile, position)) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return streamOfAllPositions()
+                .anyMatch(position -> {
+                    Tile tile = getTileAt(position);
+                    return tile.isEmpty() || hasSameAdjacentValue(tile, position);
+                });
     }
 
     public void setTileAt(Tile tile, TilePosition tilePosition) {
@@ -88,11 +83,21 @@ public class TileGrid {
     }
 
     public Tile getTileAt(TilePosition position) {
-        return grid[position.getRowIndex()][position.getColIndex()];
+        return getTileAt(position.getRowIndex(), position.getColIndex());
     }
 
     public int getSize() {
         return grid.length;
+    }
+
+    private Stream<TilePosition> streamOfAllPositions() {
+        int size = getSize();
+        return IntStream.range(0, size)
+                .boxed()
+                .flatMap(row ->
+                        IntStream.range(0, size)
+                                .mapToObj(col -> TilePosition.of(row, col))
+                );
     }
 
     private boolean hasSameAdjacentValue(Tile tile, TilePosition position) {
@@ -116,5 +121,4 @@ public class TileGrid {
         Tile rightTile = getTileAt(rightPosition);
         return tile.hasSameValueWith(rightTile);
     }
-
 }
