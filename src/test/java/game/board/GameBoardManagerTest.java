@@ -221,7 +221,7 @@ class GameBoardManagerTest {
     @Nested
     @DisplayName("isTargetNumberMade")
     class isTargetNumberMade {
-        @DisplayName("목표 숫자의 존재 여부를 확인한다.")
+        @DisplayName("목표 숫자가 존재하면 true를 반환한다.")
         @Test
         void isTargetNumberMade_true() throws Exception {
             // given

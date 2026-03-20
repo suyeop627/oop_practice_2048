@@ -1,8 +1,7 @@
-package game;
+package game.state;
 
 import game.board.GameBoardManager;
 import game.level.GameLevel;
-import game.state.GameStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

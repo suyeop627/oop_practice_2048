@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class TilePositionTest {
-    @DisplayName("of: TilePosition의 좌표에 0 이하의 값이 들어갈 경우 IllegalArgumentException을 던진다.")
+    @DisplayName("of: TilePosition의 좌표에 0 미만의 값이 들어갈 경우 IllegalArgumentException을 던진다.")
     @Test
     void ofTest_negativePosition() {
         // given

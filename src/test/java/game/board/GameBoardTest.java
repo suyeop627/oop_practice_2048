@@ -32,7 +32,7 @@ class GameBoardTest {
 
     }
 
-    @DisplayName("주어진 TilePosition이 TileGrid 안의 유효하지 않은 값인지 확인한다.")
+    @DisplayName("주어진 TilePosition이 TileGrid 안의 유효하지 않은 좌표인지 확인한다.")
     @Test
     void isInvalidTest() {
         // given
@@ -371,7 +371,7 @@ class GameBoardTest {
             assertThat(hasEmptyOrSameAdjacentValue).isTrue();
         }
 
-        @DisplayName("우측에 있는 타일과 동일한 숫자를 가진다면 이동 가능한 것으로 판단한다.")
+        @DisplayName("하단 있는 타일과 동일한 숫자를 가진다면 이동 가능한 것으로 판단한다.")
         @Test
         void hasEmptyOrSameAdjacentValue_sameWithDownTile() {
             // given
